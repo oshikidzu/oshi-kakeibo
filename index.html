@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Финансы</title>
+<style>
+:root{
+  --bg:#f1f4f6; --card:#ffffff; --ink:#1b2430; --muted:#6b7785; --line:#e4e9ee;
+  --accent:#17756b; --accent-soft:#e3f2ef; --hl:#fff4d2; --hl-line:#e2c069;
+  --neg:#c0453a; --pos:#17756b; --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.top{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:8px 16px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.top .logo{display:flex;align-items:center;gap:10px;padding:2px 14px 2px 2px;border-right:1px solid var(--line);margin-right:8px}
+.top .logo .mark{width:32px;height:32px;border-radius:9px;background:var(--accent-mid,var(--accent));display:grid;place-items:center;color:#fff;font-size:17px;font-weight:700}
+.top .logo b{font-size:15px;letter-spacing:.2px;white-space:nowrap}
+.top .logo span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:9px 16px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;border-radius:9px;white-space:nowrap}
+.tabs button:hover{background:#f2f6f7}
+.tabs button.active{background:var(--accent-soft);color:var(--accent-ink,var(--accent));font-weight:650;box-shadow:inset 0 -2px 0 var(--accent-mid,var(--accent))}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.top .right button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+
+/* ---------- боковая панель ---------- */
+.side{display:none}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 10px 16px}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:var(--accent-mid,var(--accent));display:grid;place-items:center;color:#fff;font-size:18px}
+.logo b{font-size:16px;letter-spacing:.2px}
+.logo span{display:block;font-size:11px;color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;background:transparent;border-radius:10px;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.nav button .ico{width:20px;text-align:center;font-size:16px}
+.nav button:hover{background:#f4f7f8}
+.nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.side .foot{margin-top:auto;padding:12px 10px 4px;color:var(--muted);font-size:12px;display:flex;flex-direction:column;gap:6px}
+.side .foot button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.side .foot button:hover{background:#f4f7f8}
+
+/* ---------- контент ---------- */
+.main{flex:1;width:100%;padding:22px 26px 60px;max-width:1180px;margin:0 auto}
+main section.sec{display:none}
+main section.sec.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+h1{margin:2px 0 4px;font-size:22px;font-weight:650}
+.sub{color:var(--muted);margin:0 0 18px;font-size:13.5px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 2px rgba(16,32,48,.04),0 8px 24px rgba(16,32,48,.05);padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:16px}
+.card .hint{color:var(--muted);font-size:12.5px;margin:4px 0 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.settings-stack{display:flex;flex-direction:column;gap:16px}
+.settings-stack .grid2{gap:16px}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.kpi-grid .kpi{min-width:0}
+@media (max-width:760px){.kpi-grid{grid-template-columns:1fr}}
+.kpi.done{background:#f3faf1;border-color:#cfe5c8}
+.kpi.blocked{background:#f7f8f9;opacity:.85}
+.kpi-sum{font-size:20px;font-weight:650;margin:6px 0 2px;letter-spacing:.2px}
+.kpi-sum .of{font-size:12.5px;font-weight:500;color:var(--muted)}
+.pill{display:inline-block;font-size:10.5px;border-radius:999px;padding:1px 7px;background:#e3f2df;color:#3c6b33;font-weight:600;vertical-align:1px}
+.pill.grey{background:#eceff1;color:#6b7785}
+.goals-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;background:#f7f9fa;border-radius:12px}
+.goals-mode{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.goals-mode .gm-col:first-child{gap:7px}
+.gm-col .switch{display:inline-block}
+.gm-col{display:flex;flex-direction:column;gap:6px}
+.gm-lbl{font-size:12.5px;color:var(--muted)}
+.gm-switch{margin-bottom:9px;align-self:flex-start}
+.gm-hint{padding-bottom:10px}
+.gt-right{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.gt-right>div{display:flex;justify-content:flex-end;align-items:baseline;gap:10px;min-width:230px}
+.gt-right span{color:var(--muted);font-size:11.5px}
+.gt-right b{font-size:14.5px;font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
+.tagcell{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tagcell .tag{margin:0;background:var(--accent-soft);color:var(--accent-ink,var(--accent));font-weight:600}
+.tag-add{width:22px;height:22px;border-radius:50%;border:1px dashed #c6ced5;background:#fff;color:#6b7785;font-size:13px;line-height:1;cursor:pointer;padding:0;flex:0 0 22px}
+.tag-add:hover{border-color:var(--accent-mid,var(--accent));color:var(--accent-ink,var(--accent));background:var(--accent-soft)}
+.popover{position:fixed;z-index:70;width:228px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(16,32,48,.18);padding:12px;display:none}
+.popover.open{display:block}
+.pop-title{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.pop-row{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:13.5px;cursor:pointer;border-radius:6px}
+.pop-row:hover{background:#f6f8f9}
+.goals-total span{color:var(--muted);font-size:13px}
+.goals-total b{font-size:16px}
+.lvlrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.chips-editor{display:flex;flex-wrap:wrap;gap:8px 10px;margin-bottom:4px}
+.edit-item{display:inline-flex;align-items:center;gap:2px}
+.icobtn{border:0;background:transparent;cursor:pointer;font-size:12px;line-height:1;color:#a3adb6;padding:6px 7px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center}
+.icobtn:hover{background:#fdecea;color:#c0453a}
+.chip-edit{display:flex;align-items:center;justify-content:center;line-height:1;gap:4px;background:#f6f8f9;border:1px solid var(--line);border-radius:10px;padding:4px 6px}
+.chip-edit .inp{text-align:center}
+.chip-edit .inp{border:0;background:transparent;padding:3px 2px;font-size:13px;width:auto}
+.chip-edit .inp:focus{outline:0;background:#fff;border-radius:6px;box-shadow:0 0 0 2px var(--accent-soft)}
+.levels-editor{display:flex;flex-direction:column;gap:6px}
+.lvl-edit{display:flex;align-items:center;justify-content:center;line-height:1;gap:6px;width:fit-content;background:#f6f8f9;border:1px solid var(--line);border-radius:10px;padding:4px 6px}
+.lvl-edit .inp{border:0;background:transparent;padding:3px 2px;font-size:13px;width:auto;text-align:center}
+.lvl-edit .inp:focus{outline:0;background:#fff;border-radius:6px;box-shadow:0 0 0 2px var(--accent-soft)}
+.lvlrow .inp{flex:1}
+.swatch{width:34px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;flex:0 0 34px}
+.modal{position:fixed;inset:0;background:rgba(20,28,36,.42);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+.modal.open{display:flex}
+.modal .box{background:#fff;border-radius:16px;width:100%;max-width:520px;padding:20px;box-shadow:0 20px 60px rgba(16,32,48,.25);position:relative;z-index:61}
+.modal{z-index:60}
+.modal .box .flex{position:relative;z-index:2}
+.modal h2{font-size:17px}
+.sums-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sums-cell{display:flex;gap:6px;align-items:center}
+.sums-cell .inp{padding:7px 10px;font-size:13px}
+.btn.x.mini{padding:0;width:24px;height:24px;font-size:11px;flex:0 0 24px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.btn.x{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+@media (max-width:520px){.sums-grid{grid-template-columns:1fr}}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:1000px){.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+
+/* KPI */
+.kpi{background:#fff;border-radius:var(--radius);padding:16px 18px;box-shadow:0 1px 2px rgba(16,32,48,.04),0 8px 24px rgba(16,32,48,.05)}
+#realKpi{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0;background:none;box-shadow:none}
+#realKpi .kpi{border:1px solid var(--line);box-shadow:none}
+@media (max-width:760px){#realKpi{grid-template-columns:1fr}}
+.kpi .lbl{color:var(--muted);font-size:12.5px}
+.kpi .val{font-size:24px;font-weight:650;margin-top:4px;letter-spacing:.2px}
+.kpi .val.small{font-size:19px}
+.kpi .cap{color:var(--muted);font-size:12px;margin-top:6px}
+.kpi .val.neg{color:var(--neg)} .kpi .val.pos{color:var(--pos)}
+
+/* hero */
+.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero .big{font-size:30px;font-weight:700;letter-spacing:.3px}
+.hero .tag{display:inline-block;background:var(--hl);border:1px solid var(--hl-line);color:#7a5b12;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.hero .done{background:var(--accent-soft);border-color:#bfe0da;color:var(--accent)}
+.hero .muted{color:var(--muted)}
+
+/* таблицы */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #f0f3f5;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hl td{background:var(--hl)}
+tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--hl-line)}
+tr.hl td:first-child{border-radius:8px 0 0 8px}
+tr.hl td:last-child{border-radius:0 8px 8px 0}
+.zero{color:#a9b3bd}
+.caption{color:var(--muted);font-size:12px;margin-top:10px}
+.badge{display:inline-block;font-size:11px;border-radius:999px;padding:2px 8px;background:var(--hl);border:1px solid var(--hl-line);color:#7a5b12;font-weight:600;margin-left:6px;vertical-align:1px}
+
+/* формы и кнопки */
+.inp, select.inp{width:100%;padding:8px 10px;border:1px solid #d9e0e6;border-radius:9px;font:inherit;font-size:13.5px;background:#fff;color:var(--ink)}
+.inp:focus{outline:2px solid var(--accent-soft);border-color:var(--accent-mid,var(--accent))}
+.inp.num{text-align:right;font-variant-numeric:tabular-nums}
+.inp.sm{width:110px}
+.inp.md{width:150px}
+.btn{background:var(--accent-mid,var(--accent));color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.05)}
+.btn.soft{background:#eef2f4;color:var(--ink);font-weight:500}
+.btn.soft:hover{background:#e5ebee}
+.btn.danger{background:#fdecea;color:var(--neg)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+.btn.ghost:hover{background:#f4f7f8}
+.btn.x{padding:5px 9px;font-size:12px;border-radius:8px;background:#fdecea;color:var(--neg)}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.flex .grow{flex:1;min-width:140px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12.5px;color:var(--muted)}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer;user-select:none}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#f4f7f8;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;user-select:none}
+.chip.on{background:var(--accent-soft);border-color:var(--accent-mid,var(--accent));color:var(--accent-ink,var(--accent));font-weight:600}
+.chip.blocked{background:#f1f3f5;border-color:#dfe4e8;color:#95a0aa;cursor:not-allowed}
+.chip.blocked .small-note{color:#a5aeb6}
+
+/* прогресс */
+.bar{height:8px;background:#edf1f3;border-radius:999px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent-mid,var(--accent));border-radius:999px;transition:width .25s}
+.bar.warn i{background:#d9a13c}
+.mini{margin-top:12px}
+.mini .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px}
+.mini .row b{color:var(--ink);font-weight:600}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.show{opacity:1}
+.small-note{color:var(--muted);font-size:12px}
+.frozen{background:#ecf5e9;border:1px solid #cfe5c8}
+.frozen b{color:#2f6b28}
+.warnbox{background:#fff8e6;border:1px solid #f0dfae;color:#6f5514;border-radius:12px;padding:10px 12px;font-size:12.5px;margin-top:10px}
+
+.tabbar{display:flex;gap:2px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;position:sticky;top:49px;z-index:19;overflow-x:auto}
+.tabbar button{border:0;background:transparent;padding:10px 16px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;border-radius:0;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabbar button:hover{background:#f7fafa}
+.tabbar button.active{color:var(--accent);font-weight:650;border-bottom-color:var(--accent)}
+.lvl{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:600;color:#fff}
+.tag{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12px;background:#eef1f4;color:#3c4752;margin-right:4px}
+select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
+.pen{border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--muted);padding:4px 6px;border-radius:6px}
+.pen:hover{background:#f2f6f7;color:var(--ink)}
+.switch{position:relative;display:block;width:38px;height:22px;min-width:38px;flex:0 0 38px;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.switch i{position:absolute;left:0;top:0;width:38px;height:22px;background:#cfd8de;border-radius:999px;transition:background .15s;cursor:pointer;display:block}
+.switch i:before{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.switch input:checked + i{background:var(--accent-mid,var(--accent));box-shadow:0 0 0 3px var(--accent-soft)}
+.switch input:checked + i:before{transform:translateX(16px)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:1px}
+.dot.on{background:var(--accent-mid,var(--accent))} .dot.off{background:#c3ccd4}
+@media (max-width:860px){
+  .top{padding:8px 10px;gap:4px}
+  .top .logo{border-right:0;margin-right:0;padding-right:6px}
+  .top .logo span{display:none}
+  .tabs{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .tabs button{padding:8px 12px;font-size:13px}
+  .main{padding:16px 14px 50px}
+  .grid4{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo">
+      <div class="mark">₽</div>
+      <div><b>OSHI Kakeibo</b><span>учёт для самозанятых</span></div>
+    </div>
+    <nav class="tabs" id="nav">
+      <button data-sec="home" class="active" data-row="1">Главная</button>
+      <button data-sec="money" data-row="1">Копилки · Платежи · Цели</button>
+      <button data-sec="settings" data-row="1">Настройки</button>
+    </nav>
+    <div class="right">
+      <span>v<span id="ver">—</span></span>
+      <button id="btnUpdate" style="display:none" onclick="checkUpdates()">Проверить обновления</button>
+      <span id="updStatus"></span>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ================= ГЛАВНАЯ ================= -->
+    <section class="sec active" id="sec-home">
+      <div class="card">
+        <div class="flex" style="justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+          <h2 style="margin:0">Автоматический расчёт</h2>
+          <button class="btn soft" onclick="openSumsModal()" title="Изменить суммы и количество вариантов">✎ Суммы</button>
+        </div>
+        <div class="chips" id="colChips"></div>
+        <div id="autoTable"></div>
+        <p class="caption" id="autoCaption"></p>
+      </div>
+
+      <div class="card" id="blockDebt">
+        <h2>Расчет долга — заработок</h2>
+        <div class="flex" style="margin-bottom:10px">
+          <div class="field grow"><input class="inp" id="newEarnName" placeholder="что за заработок" onkeydown="if(event.key==='Enter')earnAdd()"></div>
+          <div class="field"><input class="inp num md" id="newEarnAmount" placeholder="сумма, ₽" inputmode="decimal" onkeydown="if(event.key==='Enter')earnAdd()"></div>
+          <button class="btn" onclick="earnAdd()">+ Добавить заработок</button>
+        </div>
+        <div id="earnTable"></div>
+      </div>
+
+      <div class="card" id="blockKopilkiMain" style="display:none">
+        <h2>Копилки</h2>
+        <div id="mainKopilki"></div>
+      </div>
+
+      <div class="card">
+        <h2>Реальные счета</h2>
+        <div class="kpi" id="realKpi"></div>
+      </div>
+
+      <div class="card" id="blockMonthly">
+        <h2>Ежемесячные расходы</h2>
+        <div id="monthlySummary"></div>
+      </div>
+    </section>
+
+    <!-- ================= КОПИЛКИ · ПЛАТЕЖИ · ЦЕЛИ ================= -->
+    <section class="sec" id="sec-money">
+      <h1>Копилки</h1>
+      <p class="sub">Сколько уже накоплено в каждой категории и сколько осталось до лимита.</p>
+      <div style="margin-bottom:16px" id="kopilkiGrid"></div>
+      <div class="card">
+        <p class="small-note" style="line-height:1.6;margin:0">С каждого поступления откладывается процент от суммы, но не больше <b>максимума за транзакцию</b> и не больше остатка до лимита копилки. Налог считается всегда. Долг откладывается, пока есть остаток до лимита. Фарма и уход делят один лимит: уход не начисляется, пока фарма не заполнена.</p>
+      </div>
+
+      <h1 style="margin-top:26px">Платежи</h1>
+      <p class="sub">В «Отложенные финансы» попадают только отмеченные «Учитывать». При «Ежемесячно» галочка ставится сама.</p>
+      <div class="card">
+        <div id="payTable"></div>
+        <div class="flex" style="margin-top:12px;align-items:flex-end">
+          <button class="btn soft" onclick="payAdd()">+ Добавить платёж</button>
+          <div style="margin-left:auto;text-align:right">
+            <div class="small-note">К оплате</div><b id="payIncluded">—</b>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Прочие платежи</h2>
+        <p class="hint">Разовые операции, можно с минусом.</p>
+        <div id="extraTable"></div>
+        <button class="btn soft" style="margin-top:12px" onclick="extraAdd()">+ Добавить</button>
+      </div>
+
+      <h1 style="margin-top:26px">Цели</h1>
+      <p class="sub">Покупки и сколько нужно заработать, чтобы после отложений на них хватило.</p>
+      <div class="card">
+        <div id="goalTable"></div>
+        <button class="btn soft" style="margin-top:12px" onclick="goalAdd()">+ Добавить цель</button>
+      </div>
+    </section>
+
+    <!-- ================= НАСТРОЙКИ ================= -->
+    <section class="sec" id="sec-settings">
+      <h1>Настройки</h1>
+      <p class="sub">Проценты, лимиты и максимумы. Меняешь здесь — всё пересчитывается сразу.</p>
+      <div class="settings-stack">
+      <div class="card" style="margin-bottom:0">
+        <h2>Проценты и лимиты категорий</h2>
+        <p class="hint">Лимит накопления — «копилка» категории. Максимум за транзакцию — потолок откладывания с одного поступления. Пустое поле = без ограничения.</p>
+        <div id="settingsTable"></div>
+      </div>
+      <div class="grid2">
+        <div class="card" style="margin-bottom:0">
+          <h2>Комиссия за поступление</h2>
+          <p class="hint">Поступление = сумма − МАКС(минимум; процент от суммы).</p>
+          <div class="flex" style="margin:0 0 10px">
+            <label class="switch"><input type="checkbox" id="feeOn" onchange="toggleFee(this.checked)"><i></i></label>
+            <span>Вычитать комиссию из поступления</span>
+          </div>
+          <div class="flex">
+            <div class="field"><label>Процент, %</label><input class="inp num sm" id="feePct"></div>
+            <div class="field"><label>Минимум, ₽</label><input class="inp num sm" id="feeMin"></div>
+            <div class="field"><label>Округление до, ₽</label><input class="inp num sm" id="feeStep"></div>
+            <button class="btn" onclick="saveFees()" style="margin-top:18px">Сохранить</button>
+          </div>
+        </div>
+  <div class="card" style="margin-bottom:0">
+          <h2>Главный экран</h2>
+          <p class="hint">Что показывать на главной, кроме авторасчёта и реальных счетов.</p>
+          <div id="mainBlocksTable"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card" style="margin-bottom:0">
+          <h2>Акцентный цвет</h2>
+          <p class="hint">Цвет кнопок, вкладок и шкал.</p>
+          <div class="flex">
+            <input type="color" id="accentColor" style="width:56px;height:38px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fff;cursor:pointer" onchange="setAccent(this.value)">
+            <span class="small-note" id="accentHex">—</span>
+            <button class="btn soft" onclick="setAccent('#17756b')">Сбросить</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <h2>Цели — сколько нужно заработать</h2>
+          <p class="hint">Как считаются суммы в целях.</p>
+          <div class="flex" style="align-items:center;gap:12px;flex-wrap:nowrap">
+            <label class="switch" style="flex:0 0 38px"><input type="checkbox" id="goalsAuto" onchange="setGoalsAuto(this.checked)"><i></i></label>
+            <span class="small-note" id="goalsPctHint" style="flex:1;min-width:130px">считается автоматически</span>
+            <div class="field" style="flex:0 0 150px"><label style="white-space:nowrap">Процент на цели, %</label><input class="inp num sm" id="goalsPct" inputmode="decimal" onchange="setGoalsPct(this.value)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <h2>Цели — теги и критичность</h2>
+        <p class="hint">Отсюда значения попадают в выпадающие списки в целях.</p>
+        <div class="grid2">
+          <div>
+            <h2 style="font-size:14px;margin-bottom:8px">Теги</h2>
+            <div id="tagsEditor"></div>
+            <button class="btn soft" style="margin-top:8px" onclick="addTag()">+ Тег</button>
+          </div>
+          <div>
+            <h2 style="font-size:14px;margin-bottom:8px">Критичность</h2>
+            <div id="levelsEditor"></div>
+            <button class="btn soft" style="margin-top:8px" onclick="addLevel()">+ Уровень</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <h2>Данные</h2>
+        <p class="hint">Данные хранятся на этом компьютере. Перед переносом на другой компьютер сделай экспорт.</p>
+        <div class="flex">
+          <button class="btn soft" onclick="exportJSON()">Экспорт в файл</button>
+          <button class="btn soft" onclick="document.getElementById('importFile').click()">Импорт из файла</button>
+          <button class="btn soft" onclick="exportCSV()">Экспорт таблицы (CSV)</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <h2>Обновления</h2>
+        <p class="hint">Приложение проверяет обновления само при запуске. Можно проверить вручную.</p>
+        <div class="flex" style="align-items:center;gap:12px">
+          <button class="btn" id="updBtn" onclick="manualUpdate()">Проверить обновления</button>
+          <span class="small-note" id="updResult"></span>
+        </div>
+        <p class="caption" style="margin-bottom:0">Текущая версия: <b id="verLabel">—</b></p>
+      </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="modal" id="sumsModal">
+  <div class="box" style="max-width:520px">
+    <h2 style="margin-bottom:2px">Суммы в авторасчёте</h2>
+    <p class="hint" style="margin:0 0 12px">Строки-варианты таблицы. Меняй, добавляй, удаляй.</p>
+    <div id="sumsModalList" style="max-height:50vh;overflow:auto;padding-right:4px"></div>
+    <div class="flex" style="margin-top:14px">
+      <button class="btn soft" onclick="sumsModalAdd()">+ Сумма</button>
+      <button class="btn" style="margin-left:auto" onclick="closeSumsModal()">Готово</button>
+      <button class="btn soft" onclick="sumsModalReset()">Сбросить</button>
+    </div>
+  </div>
+</div>
+
+<div class="popover" id="tagPop">
+  <div class="pop-title">Теги</div>
+  <div id="tagPopList"></div>
+  <button class="btn soft" style="width:100%;margin-top:8px" onclick="tagPopClose()">Готово</button>
+</div>
+
+<div class="modal" id="renameModal">
+  <div class="box" style="max-width:420px">
+    <h2 style="margin-bottom:2px">Название категории</h2>
+    <p class="hint" style="margin:0 0 12px">Так она будет называться в таблице и копилках.</p>
+    <input class="inp" id="renameInput" style="font-size:15px">
+    <div class="flex" style="margin-top:14px">
+      <button class="btn" onclick="renameSave()">Сохранить</button>
+      <button class="btn soft" onclick="renameClose()">Отмена</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+/* ================= ХРАНИЛИЩЕ ================= */
+const STORE_KEY = 'finansy_v2';
+async function storeLoad(){
+  if (window.finApi && window.finApi.load) { try { return await window.finApi.load(); } catch(e){} }
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch(e){ return null; }
+}
+async function storeSave(){
+  const payload = { settings: state.settings, data: state.data, ui: state.ui, savedAt: Date.now() };
+  if (window.finApi && window.finApi.save) { try { return await window.finApi.save(payload); } catch(e){} }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(payload)); } catch(e){}
+}
+
+/* ================= СОСТОЯНИЕ ================= */
+let state = { settings: {}, data: {}, ui: { cols: { tax:true, pharma:true, care:true, debt:true, fee:false } } };
+let R = null;
+
+const els = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mny = n => FinEngine.money(n);
+const todayISO = () => new Date().toISOString().slice(0,10);
+
+function toast(msg){
+  const t = els('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function refresh(){
+  R = FinEngine.compute(state.data, state.settings);
+  state.data = R.data;
+  state.settings = R.settings;
+  // копилка заполнена → категория автоматически исключается из расчёта
+  if (R.filled) {
+    Object.keys(R.filled).forEach(k => {
+      if (R.filled[k] && R.enabled && R.enabled[k] !== false) {
+        state.settings.enabled = Object.assign({}, state.settings.enabled || {}, { [k]: false });
+      }
+    });
+    R = FinEngine.compute(state.data, state.settings);
+    state.data = R.data;
+    state.settings = R.settings;
+  }
+  renderAll();
+  storeSave();
+}
+
+/* ================= СТАРТ ================= */
+async function init(){
+  const saved = await storeLoad();
+  if (saved && saved.settings && saved.data) {
+    state.settings = saved.settings;
+    state.data = saved.data;
+    // миграция старых тегов вида «Важное, Хотелки» → первый тег
+    if (Array.isArray(state.settings.goals)) {
+      state.settings.goals.forEach(g => {
+        if (g.tag && g.tag.indexOf(',') >= 0) g.tag = g.tag.split(',')[0].trim();
+      });
+    }
+    state.ui = Object.assign({ cols:{} }, saved.ui || {});
+  }
+  state.ui.cols = Object.assign({ tax:true, pharma:true, care:true, debt:true, fee:false }, state.ui.cols || {});
+
+  els('ver').textContent = (window.__APP_VERSION__ || '1.0.0');
+
+  els('verLabel').textContent = 'v' + (window.__APP_VERSION__ || '1.0.0');
+  bindUpdateStatus();
+  refresh();
+  switchSec('home');
+  applyAccent((R && R.accent) || '#17756b');
+}
+
+/* ================= НАВИГАЦИЯ ================= */
+els('nav').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-sec]');
+  if (btn) switchSec(btn.dataset.sec);
+});
+function switchSec(name){
+  if (name === 'settings') bindUpdateStatus();
+  document.querySelectorAll('.tabs button, .nav button').forEach(b => b.classList.toggle('active', b.dataset.sec === name));
+  document.querySelectorAll('main section.sec').forEach(s => s.classList.toggle('active', s.id === 'sec-' + name));
+  window.scrollTo(0,0);
+}
+
+/* ================= РЕНДЕР ================= */
+function renderAll(){ renderHome(); renderMoney(); renderSettings(); }
+function catLabel(k){ return (FinEngine.CATS[k] || {}).label || k; }
+
+/* ---------- Главная: авторасчёт ---------- */
+function renderHome(){
+  renderAuto();
+  const mb = R.mainBlocks || {};
+  els('blockDebt').style.display = mb.debt === false ? 'none' : '';
+  els('blockKopilkiMain').style.display = mb.kopilki ? '' : 'none';
+  if (mb.debt !== false) renderEarnings();
+  if (mb.kopilki) renderKopilki((mb.kopilkiTarget && mb.kopilkiTarget.length) ? mb.kopilkiTarget : ['pharma','care','debt','tax']);
+  renderReal();
+  renderMonthly();
+}
+
+function renderAuto(){
+  const r = R, n = r.names || {};
+  const chips = [['tax', n.tax||'Налог'],['pharma', n.pharma||'Фарма'],['care', n.care||'Уход/косметика'],['debt', n.debt||'Долг'],['fee','Комиссия']];
+  els('colChips').innerHTML = chips.map(([k,label]) => {
+    const blocked = isColBlocked(k);
+    const on = isColOn(k);
+    const filled = r.filled && r.filled[k];
+    return '<span class="chip' + (on ? ' on' : '') + (blocked ? ' blocked' : '') + '"'
+      + (blocked ? ' title="Уход не считается, пока фарма не набрала лимит"' : ' onclick="toggleCol(\'' + k + '\')" title="' + (on ? 'выключить — сумма не будет вычитаться' : 'включить в расчёт') + '"')
+      + '>' + (on ? '☑' : '☐') + ' ' + label
+      + (filled ? ' <span class="small-note">· заполнено</span>' : '')
+      + (blocked ? ' <span class="small-note">· не набран лимит</span>' : '')
+      + '</span>';
+  }).join('');
+  const c = { tax: isColOn('tax'), pharma: isColOn('pharma'), care: isColOn('care'), debt: isColOn('debt'), fee: isColOn('fee') };
+
+  let h = '<table><tr><th>Транзакция</th><th class="r">Сумма поступления</th>'
+    + (c.fee ? '<th class="r">Комиссия</th>' : '')
+    + (c.tax ? '<th class="r">' + esc(n.tax||'Налог') + '</th>' : '')
+    + (c.pharma ? '<th class="r">' + esc(n.pharma||'Фарма') + '</th>' : '')
+    + (c.care ? '<th class="r">' + esc(n.care||'Уход/косметика') + '</th>' : '')
+    + (c.debt ? '<th class="r">' + esc(n.debt||'Долг') + '</th>' : '')
+    + '<th class="r">Свободные</th></tr>';
+
+  r.rows.forEach((row, i) => {
+    if (!row) return;
+    const isCustom = i === r.rows.length - 1;
+    const hl = i === r.highlightRow;
+    h += '<tr' + (hl ? ' class="hl"' : '') + '>';
+    if (isCustom) {
+      h += '<td><input class="inp num" style="width:120px;text-align:left" value="' + (r.customSum == null ? '' : r.customSum) + '" inputmode="decimal" onchange="setCustom(this.value)"></td>';
+    } else {
+      h += '<td>' + mny(row.a) + '</td>';
+    }
+    h += '<td class="r">' + mny(row.b) + '</td>'
+      + (c.fee ? '<td class="r zero">' + mny(row.fee) + '</td>' : '')
+      + (c.tax ? '<td class="r">' + mny(row.tax) + '</td>' : '')
+      + (c.pharma ? '<td class="r">' + mny(row.pharma) + '</td>' : '')
+      + (c.care ? '<td class="r">' + mny(row.care) + '</td>' : '')
+      + (c.debt ? '<td class="r">' + mny(row.debt) + '</td>' : '')
+      + '<td class="r"><b>' + mny(row.free) + '</b></td></tr>';
+  });
+  h += '</table>';
+  els('autoTable').innerHTML = h;
+  els('autoCaption').textContent = '';
+}
+
+function isColBlocked(k){
+  // уход/косметика недоступен, пока копилка фармы не набрала лимит
+  return k === 'care' && R && R.careBlocked === true;
+}
+function isColOn(k){
+  if (!R) return true;
+  if (isColBlocked(k)) return false;                    // принудительно выключено
+  if (k === 'fee' || k === 'tax') return state.ui.cols[k] !== false;
+  return !(R.enabled && R.enabled[k] === false);
+}
+
+function toggleCol(k){
+  if (isColBlocked(k)) { toast('Уход включится, когда фарма наберёт лимит'); return; }
+  const on = !isColOn(k);
+  if (k === 'fee' || k === 'tax') {
+    // налог и комиссия считаются всегда — галочка только скрывает столбец
+    state.ui.cols[k] = on;
+    renderAuto(); storeSave();
+    return;
+  }
+  // остальные категории: галочка реально убирает сумму из расчёта
+  state.settings.enabled = Object.assign({}, state.settings.enabled || {}, { [k]: on });
+  refresh();
+  if (!on) toast('Выключено — сумма больше не вычитается из свободных');
+}
+
+function setCustom(v){
+  state.data.customSum = FinEngine.num(v);
+  refresh();
+}
+
+/* ---------- Главная: заработки ---------- */
+function renderEarnings(){
+  const r = R;
+  let h = '<table><tr><th>Заработок</th><th class="r">Сумма</th><th class="r">Уйдет на долг</th><th>Дата</th><th style="text-align:center">Разобрала?</th><th></th></tr>';
+  r.earnings.forEach((e, i) => {
+    const isActive = (!e.split && i === r.activeIndex);
+    h += '<tr' + (isActive ? ' class="hl"' : '') + '>'
+      + '<td><input class="inp" value="' + esc(e.payment) + '" placeholder="что за заработок" onchange="earnEdit(' + i + ',\'payment\',this.value)"></td>'
+      + '<td class="r"><b>' + (e.amount == null || e.amount === '' ? '—' : mny(e.amount)) + '</b></td>'
+      + '<td class="r">' + mny(e.debtPart) + '</td>'
+      + '<td><input class="inp" type="date" style="width:160px;margin-left:auto" value="' + esc(e.date) + '" onchange="earnEdit(' + i + ',\'date\',this.value)"></td>'
+      + '<td style="text-align:center"><input type="checkbox" ' + (e.split ? 'checked' : '') + ' onchange="earnSplit(' + i + ',this.checked)"></td>'
+      + '<td style="text-align:right"><button class="btn x" title="Удалить" onclick="earnDel(' + i + ')">✕</button></td></tr>';
+  });
+  h += '</table>';
+  els('earnTable').innerHTML = h;
+}
+
+function earnAdd(){
+  const nameEl = els('newEarnName'), amtEl = els('newEarnAmount');
+  const amount = FinEngine.num(amtEl.value);
+  if (!amount) { toast('Укажи сумму заработка'); amtEl.focus(); return; }
+  state.data.earnings.push({ payment: nameEl.value.trim(), amount: amount, date: todayISO(), split: false, applied: null });
+  if (![1000,2000,3000,4000,5000,6000,8000,10000,25000].includes(amount)) state.data.customSum = amount;
+  nameEl.value = ''; amtEl.value = '';
+  refresh();
+  toast('Заработок добавлен');
+}
+
+function earnEdit(i, field, val){
+  const e = state.data.earnings[i];
+  if (!e) return;
+  if (field === 'payment') e.payment = val;
+  if (field === 'date') e.date = val;
+  refresh();
+}
+function earnSplit(i, checked){
+  const e = state.data.earnings[i];
+  if (!e) return;
+  if (checked) {
+    e.applied = FinEngine.applyEarning(state.data, state.settings, e.amount);
+    e.split = true;
+    if (!e.date) e.date = todayISO();
+  } else {
+    FinEngine.unapplyEarning(state.data, e.applied);
+    e.applied = null;
+    e.split = false;
+  }
+  refresh();
+}
+function earnDel(i){
+  const e = state.data.earnings[i];
+  if (!e) return;
+  if (e.split && e.applied) FinEngine.unapplyEarning(state.data, e.applied);
+  state.data.earnings.splice(i, 1);
+  refresh();
+}
+
+/* ---------- Главная: реальные счета ---------- */
+function renderReal(){
+  const r = R;
+  if (r.allDone) {
+    els('realKpi').innerHTML =
+      '<div class="kpi frozen"><div class="lbl">Отложенные финансы</div><div class="val small"><b>Отложено</b></div></div>'
+      + '<div class="kpi frozen"><div class="lbl">Свободные финансы</div><div class="val small"><b>Распределено</b></div></div>';
+    return;
+  }
+  const freeCls = r.free < 0 ? 'neg' : '';
+  els('realKpi').innerHTML =
+    '<div class="kpi"><div class="lbl">Отложенные финансы</div><div class="val">' + (r.active ? mny(r.deferred) : '—') + '</div>'
+    + '<div class="cap">' + (r.active ? '' : 'появится, когда будет активный заработок') + '</div></div>'
+    + '<div class="kpi"><div class="lbl">Свободные финансы</div><div class="val ' + freeCls + '">' + (r.active ? mny(r.free) : '—') + '</div>'
+    + '<div class="cap">' + (r.active ? '' : 'появится, когда будет активный заработок') + '</div></div>';
+}
+
+/* ---------- Ежемесячные расходы (сводка платежей) ---------- */
+function renderMonthly(){
+  const r = R, p = r.payByPeriod || {};
+  const rows = (r.payments || []).filter(x => x.include !== false && x.amount);
+  const freeCls = (r.free - (p.monthlyTotal || 0)) < 0 ? 'neg' : '';
+  let h = '<div class="kpi-grid" style="margin-bottom:12px">'
+    + '<div class="kpi"><div class="lbl">В месяц</div><div class="kpi-sum">' + mny(p.monthlyTotal || 0) + '</div>'
+    + '<div class="cap">' + (p.yearly ? 'с учётом годовых: ' + mny(p.yearly) + ' / 12' : 'регулярные платежи') + '</div></div>'
+    + '<div class="kpi"><div class="lbl">Остаток после платежей</div><div class="kpi-sum ' + freeCls + '">'
+    + (r.active ? mny(r.free - (p.monthlyTotal || 0)) : '—') + '</div>'
+    + '<div class="cap">' + (r.active ? 'свободные минус платежи' : 'нужен активный заработок') + '</div></div>'
+    + '</div>';
+  if (rows.length) {
+    h += '<table><tr><th>Платёж</th><th>Период</th><th class="r">Сумма</th></tr>'
+      + rows.map(x => '<tr><td>' + esc(x.name || '—') + '</td><td>' + esc(x.period || '—') + '</td><td class="r"><b>' + mny(x.amount) + '</b></td></tr>').join('')
+      + '</table>';
+  } else {
+    h += '<p class="small-note" style="margin:0">Пока нет платежей с галочкой «Учитывать».</p>';
+  }
+  els('monthlySummary').innerHTML = h;
+}
+
+/* ---------- Копилки ---------- */
+function renderKopilki(targetKeys){
+  const r = R;
+  const keys = targetKeys || ['pharma','care','debt','tax'];
+  const html = keys.map(k => {
+    const c = r.settings[k], v = r.accumulators[k], lim = c.limit;
+    const w = lim ? Math.min(100, Math.round(v / lim * 100)) : 0;
+    const done = r.filled && r.filled[k];
+    const blocked = (k === 'care') && r.careBlocked;
+    const parts = [FinEngine.pct(c.pct)];
+    if (c.max != null) parts.push('до ' + mny(c.max) + ' за раз');
+    parts.push(lim != null ? 'лимит ' + mny(lim) : 'без лимита');
+    const hint = blocked ? 'не начисляется, пока фарма не набрала лимит' : parts.join(', ');
+    return '<div class="kpi' + (done ? ' done' : '') + (blocked ? ' blocked' : '') + '">'
+      + '<div class="lbl">' + esc((r.names && r.names[k]) || catLabel(k))
+      + (done ? ' <span class="pill">заполнено</span>' : '')
+      + (blocked ? ' <span class="pill grey">не набран лимит</span>' : '') + '</div>'
+      + '<div class="kpi-sum">' + mny(v) + (lim ? ' <span class="of">из ' + mny(lim) + '</span>' : '') + '</div>'
+      + (lim != null ? '<div class="bar"><i style="width:' + w + '%"></i></div>' : '')
+      + '<div class="cap">' + hint + '</div></div>';
+  }).join('');
+  if (targetKeys) { els('mainKopilki').innerHTML = '<div class="kpi-grid">' + html.replace(/<div class="kpi/g, '<div class="kpi').replace(/<\/div>$/,'') + '</div>'; }
+  else {
+    // на вкладке «Копилки» суммы можно править прямо в карточке
+    els('kopilkiGrid').innerHTML = '<div class="kpi-grid">' + keys.map(k => {
+      const c = r.settings[k], v = r.accumulators[k], lim = c.limit;
+      const w = lim ? Math.min(100, Math.round(v / lim * 100)) : 0;
+      const done = r.filled && r.filled[k];
+      const blocked = (k === 'care') && r.careBlocked;
+      const parts = [FinEngine.pct(c.pct)];
+      if (c.max != null) parts.push('до ' + mny(c.max) + ' за раз');
+      parts.push(lim != null ? 'лимит ' + mny(lim) : 'без лимита');
+      const hint = blocked ? 'не начисляется, пока фарма не набрала лимит' : parts.join(', ');
+      return '<div class="kpi' + (done ? ' done' : '') + (blocked ? ' blocked' : '') + '">'
+        + '<div class="lbl">' + esc((r.names && r.names[k]) || catLabel(k))
+        + (done ? ' <span class="pill">заполнено</span>' : '')
+        + (blocked ? ' <span class="pill grey">не набран лимит</span>' : '') + '</div>'
+        + '<div class="flex" style="margin-top:8px"><input class="inp num md" value="' + v + '" inputmode="decimal" onchange="accEdit(\'' + k + '\',this.value)">'
+        + '<span class="muted">' + (lim ? 'из ' + mny(lim) : '₽') + '</span></div>'
+        + (lim != null ? '<div class="bar"><i style="width:' + w + '%"></i></div>' : '')
+        + '<div class="cap">' + hint + '</div></div>';
+    }).join('') + '</div>';
+  }
+}
+function accEdit(k, v){ state.data.accumulators[k] = FinEngine.num(v) || 0; refresh(); }
+
+/* ---------- Платежи ---------- */
+function renderPayments(){
+  const r = R;
+  let h = '<table><tr><th>Платёж</th><th class="r">Сумма</th><th>Дата / период</th><th style="text-align:center">Учитывать?</th><th></th></tr>';
+  r.payments.forEach((p, i) => {
+    h += '<tr>'
+      + '<td><input class="inp" value="' + esc(p.name) + '" placeholder="платёж" onchange="payEdit(' + i + ',\'name\',this.value)"></td>'
+      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (p.amount == null ? '' : p.amount) + '" inputmode="decimal" onchange="payEdit(' + i + ',\'amount\',this.value)"></td>'
+      + '<td>' + periodSelect(i, p.period) + '</td>'
+      + '<td style="text-align:center"><input type="checkbox" ' + (p.include ? 'checked' : '') + ' onchange="payEdit(' + i + ',\'include\',this.checked)"' + '></td>'
+      + '<td style="text-align:right"><button class="btn x" onclick="payDel(' + i + ')">✕</button></td></tr>';
+  });
+  h += '</table>';
+  els('payTable').innerHTML = h;
+  els('payIncluded').textContent = mny(r.paymentsIncluded);
+}
+const PERIODS = ['Ежемесячно', 'Единоразово', 'Ежегодно'];
+function isMonthly(period){ return String(period || '').trim().toLowerCase() === 'ежемесячно'; }
+function periodSelect(i, cur){
+  const opts = PERIODS.slice();
+  if (cur && !opts.includes(cur)) opts.push(cur);
+  return '<select class="inp" style="width:170px;margin-left:auto" onchange="payEdit(' + i + ',\'period\',this.value)">'
+    + '<option value=""></option>'
+    + opts.map(o => '<option value="' + esc(o) + '"' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>').join('')
+    + '</select>';
+}
+
+function payAdd(){ state.settings.payments.push({ name:'', amount:null, period:'', include:false }); refresh(); }
+function payEdit(i, field, val){
+  const p = state.settings.payments[i];
+  if (!p) return;
+  if (field === 'amount') p.amount = FinEngine.num(val);
+  else if (field === 'include') p.include = !!val;
+  else if (field === 'period') {
+    p.period = val;
+    p.include = isMonthly(val);   // как в скрипте: «Ежемесячно» → учитывать
+  } else p[field] = val;
+  refresh();
+}
+function payDel(i){ state.settings.payments.splice(i,1); refresh(); }
+
+function extraAdd(){ state.data.extraPayments.push({ date: todayISO(), amount:null, note:'' }); refresh(); }
+function extraEdit(i, field, val){
+  const p = state.data.extraPayments[i];
+  if (!p) return;
+  if (field === 'amount') p.amount = FinEngine.num(val); else p[field] = val;
+  refresh();
+}
+function extraDel(i){ state.data.extraPayments.splice(i,1); refresh(); }
+function renderExtras(){
+  let e = '<table><tr><th>Дата</th><th class="r">Сумма</th><th>Заметка</th><th></th></tr>';
+  R.extraPayments.forEach((p, i) => {
+    e += '<tr>'
+      + '<td><input class="inp" type="date" style="width:160px" value="' + esc(p.date) + '" onchange="extraEdit(' + i + ',\'date\',this.value)"></td>'
+      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (p.amount == null ? '' : p.amount) + '" inputmode="decimal" onchange="extraEdit(' + i + ',\'amount\',this.value)"></td>'
+      + '<td><input class="inp" value="' + esc(p.note) + '" onchange="extraEdit(' + i + ',\'note\',this.value)"></td>'
+      + '<td style="text-align:right"><button class="btn x" onclick="extraDel(' + i + ')">✕</button></td></tr>';
+  });
+  e += '</table>';
+  els('extraTable').innerHTML = e;
+}
+
+/* ---------- Цели ---------- */
+function renderGoals(){
+  const r = R, gc = r.goalsConfig || {};
+  const tags = gc.tags || [];
+  const levels = gc.levels || [];
+  let h = '<table><tr><th>Теги</th><th>Критичность</th><th>Что купить</th><th class="r">Стоимость</th><th class="r">Нужно заработать</th><th></th></tr>';
+  r.goals.forEach((g, i) => {
+    const lvl = levels.find(l => l.label === g.priority);
+    const gt = g.tags || [];
+    h += '<tr>'
+      + '<td><div class="tagcell">'
+        + gt.map(t => '<span class="tag">' + esc(t) + '</span>').join('')
+        + '<button class="tag-add" title="Добавить тег" onclick="tagPick(' + i + ', this)">+</button>'
+        + '</div></td>'
+      + '<td><select class="inp" style="width:130px;font-weight:600;'
+        + (lvl ? 'background-color:' + esc(lvl.color) + ';border-color:' + esc(lvl.color) + ';color:#fff;' : '')
+        + '" onchange="goalEdit(' + i + ',\'priority\',this.value)">'
+          + '<option value=""' + (!g.priority ? ' selected' : '') + '>—</option>'
+          + levels.map(l => '<option value="' + esc(l.label) + '"' + (g.priority === l.label ? ' selected' : '') + ' style="background:#fff;color:#1b2430;font-weight:400">' + esc(l.label) + '</option>').join('')
+        + '</select></td>'
+      + '<td><input class="inp" value="' + esc(g.title) + '" placeholder="что купить" onchange="goalEdit(' + i + ',\'title\',this.value)"></td>'
+      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (g.cost == null ? '' : g.cost) + '" inputmode="decimal" onchange="goalEdit(' + i + ',\'cost\',this.value)"></td>'
+      + '<td class="r"><b>' + (g.need == null ? '—' : mny(g.need)) + '</b></td>'
+      + '<td style="text-align:right"><button class="btn x" onclick="goalDel(' + i + ')">✕</button></td></tr>';
+  });
+  h += '</table>';
+  const needSum = r.goals.reduce((a, g) => a + (g.need || 0), 0);
+  h += '<div class="goals-total"><span>Всего</span>'
+    + '<div class="gt-right"><div><span>Стоимость</span><b>' + mny(r.goalsSum) + '</b></div>'
+    + '<div><span>Нужно заработать</span><b>' + mny(needSum) + '</b></div></div></div>';
+  h += '<p class="caption">«Нужно заработать» считается ' + (gc.autoCalc === false
+      ? 'по проценту ' + FinEngine.pct((gc.pct || 0) / 100) + ' из настроек.'
+      : 'автоматически: с текущими копилками, платежами и непредвиденными до цели доходит ≈' + (r.goalsSharePct || 0) + '%.') + '</p>';
+  els('goalTable').innerHTML = h;
+}
+let tagPopGoal = -1;
+function tagPick(i, anchor){
+  tagPopGoal = i;
+  const g = state.settings.goals[i];
+  const tags = (R.goalsConfig && R.goalsConfig.tags) || [];
+  const cur = (g && g.tags) ? g.tags.slice() : [];
+  els('tagPopList').innerHTML = tags.map(t =>
+    '<label class="pop-row"><input type="checkbox" ' + (cur.includes(t) ? 'checked' : '') + ' onchange="tagToggle(\'' + esc(t) + '\', this.checked)"> ' + esc(t) + '</label>').join('')
+    || '<span class="small-note">Тегов пока нет — добавь в настройках</span>';
+  const pop = els('tagPop');
+  pop.classList.add('open');
+  const r = anchor.getBoundingClientRect();
+  const top = Math.min(window.innerHeight - pop.offsetHeight - 12, r.bottom + 6);
+  let left = r.left;
+  if (left + 240 > window.innerWidth - 12) left = window.innerWidth - 252;
+  pop.style.top = Math.max(12, top) + 'px';
+  pop.style.left = Math.max(12, left) + 'px';
+}
+function tagToggle(tag, on){
+  const g = state.settings.goals[tagPopGoal];
+  if (!g) return;
+  let tags = Array.isArray(g.tags) ? g.tags.slice() : (g.tag ? g.tag.split(',').map(x => x.trim()) : []);
+  if (on) { if (!tags.includes(tag)) tags.push(tag); }
+  else tags = tags.filter(t => t !== tag);
+  g.tags = tags;
+  refresh();
+  // перерисовать список в поповере
+  const cur = g.tags;
+  const all = (R.goalsConfig && R.goalsConfig.tags) || [];
+  els('tagPopList').innerHTML = all.map(t =>
+    '<label class="pop-row"><input type="checkbox" ' + (cur.includes(t) ? 'checked' : '') + ' onchange="tagToggle(\'' + esc(t) + '\', this.checked)"> ' + esc(t) + '</label>').join('');
+}
+function tagPopClose(){ els('tagPop').classList.remove('open'); }
+document.addEventListener('click', e => {
+  const pop = els('tagPop');
+  if (!pop || !pop.classList.contains('open')) return;
+  if (!pop.contains(e.target) && !e.target.classList.contains('tag-add')) tagPopClose();
+});
+
+function goalAdd(){ state.settings.goals.push({ tag:'', priority:'', title:'', cost:null }); refresh(); }
+function goalEdit(i, field, val){
+  const g = state.settings.goals[i];
+  if (!g) return;
+  if (field === 'cost') g.cost = FinEngine.num(val); else g[field] = val;
+  refresh();
+}
+function goalDel(i){ state.settings.goals.splice(i,1); refresh(); }
+
+/* ---------- Вкладка «Копилки · Платежи · Цели» ---------- */
+function renderMoney(){ renderKopilki(); renderPayments(); renderExtras(); renderGoals(); }
+
+/* ---------- Настройки ---------- */
+function renderSettings(){
+  const r = R, s = r.settings;
+  const rows = [['tax'],['pharma'],['care'],['debt'],['unforeseen']];
+  const enabled = r.enabled || {};
+  let h = '<table><tr><th>Категория</th><th class="r">Процент, %</th><th class="r">Лимит копилки, ₽</th><th class="r">Макс за транзакцию, ₽</th><th style="text-align:center">В расчёте</th></tr>';
+  rows.forEach(([k]) => {
+    const c = s[k], p = Math.round(c.pct * 1000) / 10;
+    const name = (r.names && r.names[k]) || k;
+    const isUnf = k === 'unforeseen';
+    h += '<tr><td><span class="dot ' + (!isUnf && enabled[k] === false ? 'off' : 'on') + '"></span>'
+      + '<span class="catname">' + esc(name) + '</span> '
+      + '<button class="pen" title="Переименовать" onclick="renameCat(\'' + k + '\')">✎</button></td>'
+      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + p + '" inputmode="decimal" onchange="setCat(\'' + k + '\',\'pct\',this.value)"></td>'
+      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (c.limit == null ? '' : c.limit) + '" placeholder="без лимита" inputmode="decimal" onchange="setCat(\'' + k + '\',\'limit\',this.value)"></td>'
+      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (c.max == null ? '' : c.max) + '" placeholder="без макс." inputmode="decimal" onchange="setCat(\'' + k + '\',\'max\',this.value)"></td>'
+      + '<td style="text-align:center">' + (isUnf ? '<span class="zero">—</span>'
+          : '<label class="switch" title="Включать категорию в расчёт"><input type="checkbox" ' + (enabled[k] !== false ? 'checked' : '') + ' onchange="toggleCat(\'' + k + '\',this.checked)"><i></i></label>')
+      + '</td></tr>';
+  });
+  h += '</table>';
+  h += '<p class="caption">Категория автоматически перестаёт откладывать, когда копилка заполнена до лимита. Выключатель в последней колонке исключает категорию из расчёта совсем.</p>';
+  els('settingsTable').innerHTML = h;
+
+  els('feeOn').checked = s.fees.enabled !== false;
+  els('feePct').value = Math.round(s.fees.feePct * 1000) / 10;
+  els('feeMin').value = s.fees.feeMin;
+  els('feeStep').value = s.fees.roundStep;
+
+  // акцент
+  const acc = (R && R.accent) || '#17756b';
+  applyAccent(acc);
+  els('accentColor').value = acc;
+  els('accentHex').textContent = acc;
+  document.documentElement.style.setProperty('--accent', acc);
+
+  // цели
+  const gc = s.goalsConfig || {};
+  els('goalsAuto').checked = gc.autoCalc !== false;
+  els('goalsPct').value = gc.pct == null ? 30 : gc.pct;
+  els('goalsPct').disabled = gc.autoCalc !== false;
+  els('goalsPctHint').textContent = gc.autoCalc !== false ? 'считается автоматически' : 'ручной режим';
+  els('goalsPct').disabled = gc.autoCalc !== false;
+  els('goalsPct').value = gc.pct == null ? 20 : gc.pct;
+  elTagsEditor(gc);
+  elLevelsEditor(gc);
+
+  // главный экран
+  elMainBlocksEditor();
+}
+
+function elTagsEditor(gc){
+  const tags = gc.tags || [];
+  els('tagsEditor').innerHTML = '<div class="chips-editor">'
+    + tags.map((t, i) =>
+      '<div class="edit-item">'
+      + '<div class="chip-edit"><input class="inp" value="' + esc(t) + '" onchange="editTag(' + i + ',this.value)" style="width:' + Math.max(70, (String(t).length * 8 + 26)) + 'px"></div>'
+      + '<button class="icobtn" title="Удалить" onclick="delTag(' + i + ')">✕</button></div>').join('')
+    + '</div>'
+    + (!tags.length ? '<span class="small-note">Пока нет тегов</span>' : '');
+}
+function elLevelsEditor(gc){
+  const levels = gc.levels || [];
+  els('levelsEditor').innerHTML = '<div class="levels-editor">'
+    + levels.map((l, i) =>
+      '<div class="edit-item">'
+      + '<div class="lvl-edit">'
+      + '<input type="color" class="swatch" value="' + esc(l.color) + '" onchange="editLevelColor(' + i + ',this.value)">'
+      + '<input class="inp" value="' + esc(l.label) + '" onchange="editLevelLabel(' + i + ',this.value)" style="width:' + Math.max(78, (String(l.label).length * 8 + 30)) + 'px">'
+      + '<span class="lvl" style="background:' + esc(l.color) + ';font-size:11px">' + esc(l.label) + '</span>'
+      + '</div>'
+      + '<button class="icobtn" title="Удалить" onclick="delLevel(' + i + ')">✕</button></div>').join('')
+    + '</div>'
+    + (!levels.length ? '<span class="small-note">Пока нет уровней</span>' : '');
+}
+function openSumsModal(){
+  renderSumsModal();
+  els('sumsModal').classList.add('open');
+}
+function closeSumsModal(){ els('sumsModal').classList.remove('open'); }
+function renderSumsModal(){
+  const presets = R.sumPresets || [];
+  els('sumsModalList').innerHTML = '<div class="sums-grid">'
+    + presets.map((v, i) =>
+      '<div class="sums-cell">'
+      + '<input class="inp num" value="' + v + '" inputmode="decimal" onchange="sumsModalEdit(' + i + ',this.value)">'
+      + '<button class="btn x mini" onclick="sumsModalDel(' + i + ')">✕</button></div>').join('')
+    + '</div>';
+}
+function sumsModalEdit(i, v){
+  const list = (state.settings.sumPresets || R.sumPresets.slice());
+  list[i] = FinEngine.num(v) || 0;
+  state.settings.sumPresets = list.slice();
+  refresh(); renderSumsModal();
+}
+function sumsModalDel(i){
+  const list = (state.settings.sumPresets || R.sumPresets.slice()).slice();
+  list.splice(i, 1);
+  state.settings.sumPresets = list;
+  refresh(); renderSumsModal();
+}
+function sumsModalAdd(){
+  const list = (state.settings.sumPresets || R.sumPresets.slice()).slice();
+  const last = list[list.length - 1] || 1000;
+  list.push(Math.round(last + 1000));
+  state.settings.sumPresets = list;
+  refresh(); renderSumsModal();
+}
+function sumsModalReset(){
+  state.settings.sumPresets = [1000,2000,3000,4000,5000,6000,8000,10000,25000];
+  refresh(); renderSumsModal();
+}
+
+function presetAdd(){
+  state.settings.sumPresets = (state.settings.sumPresets || R.sumPresets || []).slice();
+  state.settings.sumPresets.push(5000);
+  refresh();
+}
+function presetEdit(i, v){
+  state.settings.sumPresets = (state.settings.sumPresets || R.sumPresets || []).slice();
+  state.settings.sumPresets[i] = FinEngine.num(v) || 0;
+  refresh();
+}
+function presetDel(i){
+  state.settings.sumPresets = (state.settings.sumPresets || R.sumPresets || []).slice();
+  state.settings.sumPresets.splice(i, 1);
+  refresh();
+}
+
+function addTag(){ state.settings.goalsConfig = state.settings.goalsConfig || {}; const t = state.settings.goalsConfig.tags || (state.settings.goalsConfig.tags = []); t.push('Новый тег'); refresh(); }
+function editTag(i, v){ state.settings.goalsConfig.tags[i] = v; refresh(); }
+function delTag(i){ state.settings.goalsConfig.tags.splice(i,1); refresh(); }
+function addLevel(){ state.settings.goalsConfig = state.settings.goalsConfig || {}; const l = state.settings.goalsConfig.levels || (state.settings.goalsConfig.levels = []); l.push({ label:'5 из 10', color:'#8aa0b5' }); refresh(); }
+function editLevelLabel(i, v){ state.settings.goalsConfig.levels[i].label = v; refresh(); }
+function editLevelColor(i, v){ state.settings.goalsConfig.levels[i].color = v; refresh(); }
+function delLevel(i){ state.settings.goalsConfig.levels.splice(i,1); refresh(); }
+function setGoalsAuto(on){ state.settings.goalsConfig = state.settings.goalsConfig || {}; state.settings.goalsConfig.autoCalc = !!on; refresh(); }
+function setGoalsPct(v){ state.settings.goalsConfig = state.settings.goalsConfig || {}; state.settings.goalsConfig.pct = FinEngine.num(v) || 0; refresh(); }
+function setAccent(hex){ state.settings.accent = hex; refresh(); }
+function applyAccent(hex){
+  const root = document.documentElement.style;
+  root.setProperty('--accent', hex);
+  root.setProperty('--accent-soft', hexToSoft(hex));
+  root.setProperty('--accent-ink', hexToInk(hex));   // контрастный текст
+  root.setProperty('--accent-mid', hexToMid(hex));   // для полос и заливок
+}
+
+/* затемняем цвет, пока он не станет хорошо читаемым на белом */
+function hexToInk(hex){
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return '#17756b';
+  let n = parseInt(m[1], 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  if (lum > 0.55) {  // слишком светлый — затемняем
+    const k = 0.52;
+    r = Math.round(r * k); g = Math.round(g * k); b = Math.round(b * k);
+  }
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+/* средний оттенок для полос прогресса и кнопок */
+function hexToMid(hex){
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return '#17756b';
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return '#' + [Math.round(r * 0.78), Math.round(g * 0.78), Math.round(b * 0.78)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function hexToSoft(hex){
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return '#e3f2ef';
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const mix = (c) => Math.round(c + (255 - c) * 0.86);
+  return '#' + [mix(r), mix(g), mix(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+function kopilkiPicker(){
+  const keys = (R.mainBlocks && R.mainBlocks.kopilkiTarget) || ['pharma','care','debt','tax'];
+  return '<p class="hint" style="margin-top:12px">Какие копилки показывать на главной:</p><div class="flex">'
+    + ['tax','pharma','care','debt'].map(k =>
+        '<label class="check"><input type="checkbox" ' + (keys.includes(k) ? 'checked' : '') + ' onchange="toggleKopilkiTarget(\'' + k + '\')"> '
+        + esc((R.names && R.names[k]) || catLabel(k)) + '</label>').join('')
+    + '</div>';
+}
+
+function toggleMainBlock(k, on){
+  state.settings.mainBlocks = Object.assign({}, state.settings.mainBlocks || {}, { [k]: !!on });
+  // пересчёт данных + перерисовка главной, без «пересборки» самих настроек
+  R = FinEngine.compute(state.data, state.settings);
+  state.data = R.data;
+  state.settings = R.settings;
+  renderHome();
+  elMainBlocksEditor();
+  storeSave();
+}
+
+/* отрисовка блока «Главный экран» в настройках (без полного refresh) */
+function elMainBlocksEditor(){
+  const mb = R.mainBlocks || {};
+  const switchHtml = (id, on, handler, label) =>
+    '<tr><td>' + label + '</td><td style="text-align:right"><label class="switch"><input type="checkbox" id="' + id + '" ' +
+    (on ? 'checked' : '') + ' onchange="' + handler + '"><i></i></label></td></tr>';
+  els('mainBlocksTable').innerHTML = '<table>'
+    + switchHtml('mbDebt', mb.debt !== false, "toggleMainBlock('debt',this.checked)", '«Расчет долга — заработок»')
+    + switchHtml('mbKop', !!mb.kopilki, "toggleMainBlock('kopilki',this.checked)", 'Копилки на главной')
+    + '</table>'
+    + (mb.kopilki ? kopilkiPicker() : '');
+}
+function toggleKopilkiTarget(k){
+  const cur = (state.settings.mainBlocks && state.settings.mainBlocks.kopilkiTarget
+    ? state.settings.mainBlocks.kopilkiTarget
+    : ['pharma','care','debt','tax']).slice();
+  const i = cur.indexOf(k);
+  if (i >= 0) cur.splice(i, 1); else cur.push(k);
+  state.settings.mainBlocks = Object.assign({}, state.settings.mainBlocks || {}, { kopilkiTarget: cur });
+  // пересчёт данных без полной перерисовки настроек (иначе чекбоксы «залипают»)
+  R = FinEngine.compute(state.data, state.settings);
+  state.data = R.data;
+  state.settings = R.settings;
+  renderHome();
+  storeSave();
+}
+function toggleCat(k, on){
+  state.settings.enabled = state.settings.enabled || {};
+  state.settings.enabled[k] = !!on;
+  refresh();
+}
+let renameKey = null;
+function renameCat(k){
+  renameKey = k;
+  els('renameInput').value = (state.settings.names && state.settings.names[k]) || catLabel(k);
+  els('renameModal').classList.add('open');
+  setTimeout(() => { els('renameInput').focus(); els('renameInput').select(); }, 30);
+}
+function renameClose(){ els('renameModal').classList.remove('open'); renameKey = null; }
+function renameSave(){
+  const v = els('renameInput').value.trim();
+  if (!v) { toast('Название не может быть пустым'); return; }
+  if (renameKey) {
+    state.settings.names = state.settings.names || {};
+    state.settings.names[renameKey] = v;
+  }
+  renameClose();
+  refresh(); toast('Название сохранено');
+}
+
+function setCat(k, field, val){
+  const c = state.settings[k] = state.settings[k] || {};
+  if (field === 'pct') c.pct = (FinEngine.num(val) || 0) / 100;
+  else if (field === 'limit') c.limit = val.trim() === '' ? null : FinEngine.num(val);
+  else if (field === 'max') c.max = val.trim() === '' ? null : FinEngine.num(val);
+  refresh();
+}
+function saveFees(){
+  state.settings.fees = Object.assign({}, state.settings.fees || {}, {
+    feePct: (FinEngine.num(els('feePct').value) || 0) / 100,
+    feeMin: FinEngine.num(els('feeMin').value) || 0,
+    roundStep: FinEngine.num(els('feeStep').value) || 1
+  });
+  refresh(); toast('Сохранено');
+}
+function toggleFee(on){
+  state.settings.fees = Object.assign({}, state.settings.fees || {}, { enabled: !!on });
+  refresh();
+}
+function saveMiscUnused(){
+  state.settings.unforeseen = { pct: (FinEngine.num(els('unfPct').value) || 0) / 100 };
+  state.data.moneyOnAccount = FinEngine.num(els('moneyAcc').value);
+  refresh(); toast('Сохранено');
+}
+
+/* ---------- Данные ---------- */
+function exportJSON(){
+  const payload = { app:'finansy', version:2, settings: state.settings, data: state.data, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'finansy-backup-' + todayISO() + '.json';
+  a.click(); toast('Файл сохранён');
+}
+function exportCSV(){
+  const r = R;
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [];
+  lines.push(['Транзакция','Сумма поступления','Налог','Фарма','Уход/косметика','Долг','Свободные'].map(q).join(';'));
+  r.rows.forEach(row => { if (row) lines.push([row.a, row.b, row.tax, row.pharma, row.care, row.debt, row.free].map(q).join(';')); });
+  lines.push('');
+  lines.push(['Заработок','Уйдет на долг','Дата','Разобрала?'].map(q).join(';'));
+  r.earnings.forEach(e => lines.push([e.payment, e.debtPart, e.date, e.split ? 'да' : 'нет'].map(q).join(';')));
+  lines.push('');
+  lines.push(['Отложенные финансы', r.allDone ? 'Отложено' : r.deferred].map(q).join(';'));
+  lines.push(['Свободные финансы', r.allDone ? 'Распределено' : r.free].map(q).join(';'));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'finansy-' + todayISO() + '.csv';
+  a.click(); toast('Таблица сохранена');
+}
+function importJSON(input){
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const obj = JSON.parse(fr.result);
+      if (!obj || !obj.settings || !obj.data) throw new Error('bad');
+      state.settings = obj.settings; state.data = obj.data;
+      refresh(); toast('Импортировано');
+    } catch(e){ toast('Не получилось прочитать файл'); }
+    input.value = '';
+  };
+  fr.readAsText(f);
+}
+/* ---------- Обновления ---------- */
+let updBusy = false;
+let updBound = false;
+function bindUpdateStatus(){
+  if (updBound) return;
+  if (!window.finApi || !window.finApi.onUpdateStatus) return;
+  updBound = true;
+  window.finApi.onUpdateStatus(msg => {
+    updOnStatus(msg);
+    const st = els('updStatus'); if (st) st.textContent = msg;
+  });
+}
+function updSet(text, kind){
+  const el = els('updResult');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'small-note';
+  if (kind === 'ok') el.style.color = 'var(--pos)';
+  else if (kind === 'warn') el.style.color = 'var(--neg)';
+  else el.style.color = '';
+}
+
+async function manualUpdate(){
+  bindUpdateStatus();
+  if (updBusy) return;
+  const btn = els('updBtn');
+
+  // в браузере (предпросмотр) обновлений нет
+  if (!window.finApi || !window.finApi.checkUpdates) {
+    updSet('В предпросмотре обновления недоступны — только в установленном приложении', 'warn');
+    return;
+  }
+
+  updBusy = true;
+  btn.disabled = true;
+  btn.textContent = 'Проверяю…';
+  updSet('Проверяю обновления…');
+
+  try {
+    await window.finApi.checkUpdates();
+  } catch (e) {
+    updSet('Не удалось проверить обновления', 'warn');
+    updBusy = false;
+    btn.disabled = false;
+    btn.textContent = 'Проверить обновления';
+  }
+}
+
+function updOnStatus(msg){
+  const btn = els('updBtn');
+  if (!btn || !msg) return;
+  if (/Обновлений нет/i.test(msg)) {
+    updSet('Актуальная версия ✓', 'ok');
+    btn.textContent = 'Проверить обновления';
+    btn.disabled = false; updBusy = false;
+  } else if (/Доступна версия/i.test(msg)) {
+    updSet(msg, 'warn');
+    btn.textContent = 'Обновить';
+    btn.disabled = false; updBusy = false;
+    btn.onclick = () => { if (window.finApi && window.finApi.downloadUpdate) window.finApi.downloadUpdate(); };
+  } else if (/скачано/i.test(msg)) {
+    updSet('Обновление скачано — перезапусти приложение', 'ok');
+    btn.textContent = 'Перезапустить и обновить';
+    btn.onclick = () => { if (window.finApi && window.finApi.installUpdate) window.finApi.installUpdate(); };
+  } else if (/Ошибка/i.test(msg)) {
+    updSet(msg, 'warn');
+    btn.textContent = 'Проверить обновления';
+    btn.disabled = false; updBusy = false;
+  } else {
+    updSet(msg);
+  }
+}
+
+async function checkUpdates(){
+  await manualUpdate();
+}
+
+init();
+</script>
+</body>
+</html>

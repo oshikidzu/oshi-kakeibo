@@ -1,0 +1,64 @@
+{
+  "name": "oshi-kakeibo",
+  "productName": "OSHI Kakeibo",
+  "version": "1.0.0",
+  "description": "OSHI Kakeibo — учёт финансов для самозанятых",
+  "author": "OSHI",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.oshi.kakeibo",
+    "productName": "OSHI Kakeibo",
+    "copyright": "Copyright © 2026 OSHI",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "engine.js",
+      "package.json",
+      "!winCodeSign-patched.7z",
+      "!*.bat",
+      "!test-engine.js",
+      "!README.md",
+      "!СБОРКА*",
+      "!preview.html"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "OSHI Kakeibo"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "oshikidzu",
+        "repo": "oshi-kakeibo",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
