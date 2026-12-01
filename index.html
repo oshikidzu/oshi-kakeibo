@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Финансы</title>
+<title>OSHI Kakeibo</title>
 <style>
 :root{
   --bg:#f1f4f6; --card:#ffffff; --ink:#1b2430; --muted:#6b7785; --line:#e4e9ee;
@@ -16,7 +16,9 @@ body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;backgrou
 .app{display:flex;flex-direction:column;min-height:100vh}
 .top{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:8px 16px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
 .top .logo{display:flex;align-items:center;gap:10px;padding:2px 14px 2px 2px;border-right:1px solid var(--line);margin-right:8px}
-.top .logo .mark{width:32px;height:32px;border-radius:9px;background:var(--accent-mid,var(--accent));display:grid;place-items:center;color:#fff;font-size:17px;font-weight:700}
+.top .logo .mark{width:32px;height:32px;border-radius:9px;background:transparent;display:grid;place-items:center;overflow:hidden;flex:0 0 32px}
+.top .logo .mark img{width:100%;height:100%;object-fit:contain;display:block}
+.top .logo .mark img.mark-dark{display:none}
 .top .logo b{font-size:15px;letter-spacing:.2px;white-space:nowrap}
 .top .logo span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap}
 .tabs{display:flex;gap:2px;flex-wrap:wrap}
@@ -206,6 +208,36 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .switch input:checked + i:before{transform:translateX(16px)}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:1px}
 .dot.on{background:var(--accent-mid,var(--accent))} .dot.off{background:#c3ccd4}
+/* ---------- Скроллбар: тонкий и ненавязчивый ---------- */
+/* Внимание: свойства scrollbar-width/scrollbar-color отключают кастомный вид,
+   поэтому их здесь нет — только ::-webkit-scrollbar */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{
+  background:var(--accent-mid,var(--accent));
+  border-radius:999px;
+  border:3px solid transparent;
+  background-clip:content-box;
+  min-height:44px;
+}
+::-webkit-scrollbar-thumb:hover{
+  background:var(--accent-ink,var(--accent));
+  background-clip:content-box;
+}
+::-webkit-scrollbar-thumb:active{
+  background:var(--accent-ink,var(--accent));
+  background-clip:content-box;
+}
+::-webkit-scrollbar-corner{background:transparent}
+/* тёмные области (модалки) — тот же вид */
+.modal .box::-webkit-scrollbar-thumb{background:var(--accent-mid,var(--accent));background-clip:content-box}
+
+/* ---------- Тёмная тема системы: показываем светлый вариант иконки ---------- */
+@media (prefers-color-scheme: dark){
+  .top .logo .mark img.mark-light{display:none}
+  .top .logo .mark img.mark-dark{display:block}
+}
+
 @media (max-width:860px){
   .top{padding:8px 10px;gap:4px}
   .top .logo{border-right:0;margin-right:0;padding-right:6px}
@@ -221,7 +253,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 <div class="app">
   <header class="top">
     <div class="logo">
-      <div class="mark">₽</div>
+      <div class="mark"><img class="mark-light" alt="" src="data:image/png;base64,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"><img class="mark-dark" alt="" src="data:image/png;base64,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"></div>
       <div><b>OSHI Kakeibo</b><span>учёт для самозанятых</span></div>
     </div>
     <nav class="tabs" id="nav">
@@ -231,8 +263,6 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
     </nav>
     <div class="right">
       <span>v<span id="ver">—</span></span>
-      <button id="btnUpdate" style="display:none" onclick="checkUpdates()">Проверить обновления</button>
-      <span id="updStatus"></span>
     </div>
   </header>
 
@@ -1228,13 +1258,16 @@ function bindUpdateStatus(){
   updBound = true;
   window.finApi.onUpdateStatus(msg => {
     updOnStatus(msg);
-    const st = els('updStatus'); if (st) st.textContent = msg;
+    const st = els('updStatus'); if (st) { st.textContent = msg; st.title = msg; }
   });
 }
 function updSet(text, kind){
   const el = els('updResult');
   if (!el) return;
-  el.textContent = text || '';
+  // страхуемся от простыни: не больше 90 символов в одну строку
+  let t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length > 90) t = t.slice(0, 88) + '…';
+  el.textContent = t;
   el.className = 'small-note';
   if (kind === 'ok') el.style.color = 'var(--pos)';
   else if (kind === 'warn') el.style.color = 'var(--neg)';
@@ -1258,7 +1291,14 @@ async function manualUpdate(){
   updSet('Проверяю обновления…');
 
   try {
-    await window.finApi.checkUpdates();
+    const ok = await window.finApi.checkUpdates();
+    if (ok === false) {
+      btn.disabled = false; btn.textContent = 'Проверить обновления'; updBusy = false;
+    }
+    // если true — ждём статус от приложения, кнопка разблокируется в updOnStatus
+    setTimeout(() => {
+      if (updBusy) { btn.disabled = false; btn.textContent = 'Проверить обновления'; updBusy = false; }
+    }, 15000);
   } catch (e) {
     updSet('Не удалось проверить обновления', 'warn');
     updBusy = false;
@@ -1283,7 +1323,11 @@ function updOnStatus(msg){
     updSet('Обновление скачано — перезапусти приложение', 'ok');
     btn.textContent = 'Перезапустить и обновить';
     btn.onclick = () => { if (window.finApi && window.finApi.installUpdate) window.finApi.installUpdate(); };
-  } else if (/Ошибка/i.test(msg)) {
+  } else if (/не настроены/i.test(msg)) {
+    updSet('В этой сборке адрес GitHub не указан — обновления выключены', 'warn');
+    btn.textContent = 'Проверить обновления';
+    btn.disabled = false; updBusy = false;
+  } else if (/Ошибка|не удалось|Релиз не найден|Нет связи|GitHub закрыт/i.test(msg)) {
     updSet(msg, 'warn');
     btn.textContent = 'Проверить обновления';
     btn.disabled = false; updBusy = false;

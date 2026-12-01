@@ -50,6 +50,21 @@ function backupOnStart() {
 }
 
 /* ---------- Окно ---------- */
+// Windows в тёмной теме ожидает светлую иконку — выбираем нужную
+function systemPrefersDark() {
+  try {
+    const { nativeTheme } = require('electron');
+    return nativeTheme && nativeTheme.shouldUseDarkColors === true;
+  } catch (e) { return false; }
+}
+
+function appIconPath() {
+  const dark = path.join(__dirname, 'icon-dark.ico');
+  const light = path.join(__dirname, 'icon.ico');
+  if (systemPrefersDark() && fs.existsSync(dark)) return dark;
+  return light;
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1180,
@@ -58,7 +73,7 @@ function createWindow() {
     minHeight: 600,
     autoHideMenuBar: true,
     backgroundColor: '#f1f4f6',
-    icon: path.join(__dirname, 'icon.ico'),
+    icon: appIconPath(),
     title: 'OSHI Kakeibo',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -82,6 +97,26 @@ function sendStatus(msg) {
   if (win && !win.isDestroyed()) win.webContents.send('update-status', msg);
 }
 
+// Человеческий текст вместо простыни от GitHub
+function humanizeUpdateError(err) {
+  const raw = String((err && (err.message || err.stack)) || err || '');
+  if (/YOUR_GITHUB_USERNAME|YOUR_GITHUB/i.test(raw)) {
+    return 'Обновления не настроены: в сборке не указан адрес GitHub';
+  }
+  if (/404|Not Found|not found/i.test(raw)) {
+    return 'Релиз не найден на GitHub — проверь, что он опубликован';
+  }
+  if (/401|authentication|token/i.test(raw)) {
+    return 'GitHub закрыт для чтения — репозиторий должен быть публичным';
+  }
+  if (/ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ECONNREFUSED|getaddrinfo|network/i.test(raw)) {
+    return 'Нет связи с GitHub — проверь интернет';
+  }
+  // на всякий случай обрезаем и убираем переводы строк
+  const short = raw.replace(/\s+/g, ' ').slice(0, 120);
+  return 'Не удалось проверить обновления: ' + short;
+}
+
 function initUpdater() {
   if (!app.isPackaged) {
     sendStatus('Обновления: режим разработки');
@@ -93,13 +128,31 @@ function initUpdater() {
     sendStatus('Обновления недоступны');
     return;
   }
+
+  // если в сборке остался адрес-заглушка — обновления просто выключены,
+  // и приложение не полезет в интернет за заведомо несуществующим релизом
+  try {
+    const cfgFile = path.join(process.resourcesPath, 'app-update.yml');
+    const cfgText = fs.existsSync(cfgFile) ? fs.readFileSync(cfgFile, 'utf8') : '';
+    if (/YOUR_GITHUB_USERNAME/i.test(cfgText)) {
+      updater = null;
+      sendStatus('Обновления не настроены');
+      return;
+    }
+  } catch (e) {}
   updater.autoDownload = true;
   updater.autoInstallOnAppQuit = true;
 
   updater.on('checking-for-update', () => sendStatus('Проверяю обновления…'));
   updater.on('update-available', (info) => sendStatus('Доступна версия ' + info.version + ', скачиваю…'));
   updater.on('update-not-available', () => sendStatus('Обновлений нет'));
-  updater.on('error', (err) => sendStatus('Ошибка обновления: ' + (err && err.message ? err.message : err)));
+  updater.on('error', (err) => {
+    // длинную простыню от GitHub в окно не печатаем
+    let msg = humanizeUpdateError(err);
+    // если GitHub вернул 404 — релиза ещё нет, это не авария
+    if (/Релиз не найден/.test(msg)) msg = 'Обновлений нет';
+    sendStatus(msg);
+  });
   updater.on('download-progress', (p) => sendStatus('Скачивание… ' + Math.round(p.percent) + '%'));
   updater.on('update-downloaded', async (info) => {
     sendStatus('Обновление скачано');
@@ -124,8 +177,9 @@ ipcMain.handle('fin:save', (_e, payload) => {
   try { return writeData(payload); } catch (e) { return false; }
 });
 ipcMain.handle('fin:check-updates', async () => {
-  if (!updater) { sendStatus('Обновления: режим разработки'); return false; }
-  try { await updater.checkForUpdates(); return true; } catch (e) { sendStatus('Не удалось проверить'); return false; }
+  if (!updater) { sendStatus('Обновления не настроены'); return false; }
+  try { await updater.checkForUpdates(); return true; }
+  catch (e) { sendStatus(humanizeUpdateError(e)); return false; }
 });
 ipcMain.handle('fin:status', () => updateStatus);
 ipcMain.handle('fin:download-update', async () => {
@@ -141,9 +195,24 @@ ipcMain.handle('fin:reveal-data', () => {
 });
 
 /* ---------- Старт ---------- */
+function watchTheme() {
+  try {
+    const { nativeTheme } = require('electron');
+    if (!nativeTheme) return;
+    nativeTheme.on('updated', () => {
+      if (win && !win.isDestroyed()) {
+        try { win.setIcon(appIconPath()); } catch (e) {}
+        // сообщаем странице, чтобы она тоже переключила оформление
+        try { win.webContents.send('theme-changed', nativeTheme.shouldUseDarkColors); } catch (e) {}
+      }
+    });
+  } catch (e) {}
+}
+
 app.whenReady().then(() => {
   backupOnStart();
   createWindow();
+  watchTheme();
   initUpdater();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

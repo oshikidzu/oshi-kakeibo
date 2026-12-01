@@ -1,9 +1,9 @@
 {
   "name": "oshi-kakeibo",
   "productName": "OSHI Kakeibo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "OSHI Kakeibo — учёт финансов для самозанятых",
-  "author": "OSHI",
+  "author": "OSHIKIDZU",
   "license": "UNLICENSED",
   "main": "main.js",
   "scripts": {
@@ -21,7 +21,7 @@
   "build": {
     "appId": "com.oshi.kakeibo",
     "productName": "OSHI Kakeibo",
-    "copyright": "Copyright © 2026 OSHI",
+    "copyright": "Copyright © 2026 OSHIKIDZU",
     "directories": {
       "output": "dist"
     },
@@ -31,6 +31,9 @@
       "index.html",
       "engine.js",
       "package.json",
+      "icon.ico",
+      "icon-dark.ico",
+      "assets/**/*",
       "!winCodeSign-patched.7z",
       "!*.bat",
       "!test-engine.js",
