@@ -49,6 +49,49 @@ function backupOnStart() {
   } catch (e) {}
 }
 
+/* ---------- Геометрия окна ---------- */
+// Запоминаем размер и положение окна, чтобы при следующем запуске открыть так же.
+function windowStateFile() {
+  return path.join(app.getPath('userData'), 'window-state.json');
+}
+
+function loadWindowState() {
+  try {
+    const raw = fs.readFileSync(windowStateFile(), 'utf8');
+    const st = JSON.parse(raw);
+    // проверяем сохранённые размеры окна
+    if (st && Number.isFinite(st.width) && Number.isFinite(st.height)) {
+      return {
+        width: Math.max(900, Math.round(st.width)),
+        height: Math.max(600, Math.round(st.height)),
+        x: Number.isFinite(st.x) ? Math.round(st.x) : undefined,
+        y: Number.isFinite(st.y) ? Math.round(st.y) : undefined,
+        maximized: !!st.maximized
+      };
+    }
+  } catch (e) {}
+  return null;
+}
+
+let saveGeometryTimer = null;
+function scheduleSaveGeometry() {
+  if (saveGeometryTimer) clearTimeout(saveGeometryTimer);
+  saveGeometryTimer = setTimeout(saveGeometryNow, 500); // не дёргаем диск на каждый пиксель
+}
+
+function saveGeometryNow() {
+  if (!win || win.isDestroyed()) return;
+  try {
+    const maximized = win.isMaximized();
+    // если окно развёрнуто — запоминаем нормальные (неразвёрнутые) размеры
+    const b = maximized ? win.getNormalBounds() : win.getBounds();
+    fs.mkdirSync(path.dirname(windowStateFile()), { recursive: true });
+    fs.writeFileSync(windowStateFile(), JSON.stringify({
+      width: b.width, height: b.height, x: b.x, y: b.y, maximized: maximized
+    }, null, 2), 'utf8');
+  } catch (e) {}
+}
+
 /* ---------- Окно ---------- */
 // Windows в тёмной теме ожидает светлую иконку — выбираем нужную
 function systemPrefersDark() {
@@ -66,9 +109,10 @@ function appIconPath() {
 }
 
 function createWindow() {
-  win = new BrowserWindow({
-    width: 1180,
-    height: 820,
+  const geo = loadWindowState();
+  const opts = {
+    width: geo ? geo.width : 1180,
+    height: geo ? geo.height : 820,
     minWidth: 900,
     minHeight: 600,
     autoHideMenuBar: true,
@@ -80,8 +124,25 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false
     }
-  });
+  };
+  if (geo && geo.x !== undefined && geo.y !== undefined) {
+    opts.x = geo.x;
+    opts.y = geo.y;
+  }
+  win = new BrowserWindow(opts);
+
+  // восстановить «развёрнуто»
+  if (geo && geo.maximized) {
+    win.once('ready-to-show', () => { try { win.maximize(); } catch (e) {} });
+  }
+
   win.loadFile(path.join(__dirname, 'index.html'));
+
+  // сохраняем геометрию при изменении и закрытии
+  ['resize', 'move', 'maximize', 'unmaximize'].forEach((evt) => {
+    win.on(evt, scheduleSaveGeometry);
+  });
+  win.on('close', () => { saveGeometryNow(); });
   win.on('closed', () => { win = null; });
 
   // внешние ссылки — в системный браузер

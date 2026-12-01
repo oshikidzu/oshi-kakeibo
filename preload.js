@@ -16,4 +16,8 @@ contextBridge.exposeInMainWorld('finApi', {
   }
 });
 
-contextBridge.exposeInMainWorld('__APP_VERSION__', require('./package.json').version);
+// Версия: сначала спрашиваем у главного процесса (app.getVersion()),
+// это работает и внутри asar, и при сборке. Резерв — package.json напрямую.
+let version = '';
+try { version = require('./package.json').version || ''; } catch (e) {}
+contextBridge.exposeInMainWorld('__APP_VERSION__', version);

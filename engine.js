@@ -282,10 +282,13 @@
     var acc = d.accumulators || { tax: 0, pharma: 0, care: 0, debt: 0 };
 
     // C: налог — считается всегда, галочка только скрывает столбец
-    var tax = savePartAny(b, 'tax', s, acc.tax);
+    // ВАЖНО: все категории считаются от СУММЫ ТРАНЗАКЦИИ (a, первый столбец),
+    // а не от поступления b. Комиссия уменьшает только «Сумма поступления»
+    // и «Свободные».
+    var tax = savePartAny(a, 'tax', s, acc.tax);
 
     // D: фарма
-    var pharma = savePart(b, 'pharma', s, acc.pharma);
+    var pharma = savePart(a, 'pharma', s, acc.pharma);
 
     // E: уход/косметика — не начисляется, пока копилка фармы не заполнена до лимита
     // пока копилка фармы не упёрлась в лимит — уход/косметика не считается вовсе
@@ -293,10 +296,10 @@
                        toNum(acc.pharma) < s.pharma.limit) ||
                       (s.pharma.limit === null && s.pharma.max !== null &&
                        toNum(acc.pharma) < s.pharma.max);
-    var care = careBlocked ? 0 : savePart(b, 'care', s, acc.care);
+    var care = careBlocked ? 0 : savePart(a, 'care', s, acc.care);
 
     // F: долг
-    var debt = savePart(b, 'debt', s, acc.debt);
+    var debt = savePart(a, 'debt', s, acc.debt);
 
     // G: свободные финансы
     var free = b - tax - pharma - care - debt;
@@ -308,6 +311,16 @@
       careBlockedBy: 'pharma',
       applied: { tax: tax, pharma: pharma, care: care, debt: debt }
     };
+  }
+
+  /**
+   * Долг с одного заработка — ровно то же число, что в столбце «Долг»
+   * автоматического расчёта для этой суммы. Использует ту же формулу:
+    * CEILING(сумма транзакции × %, шаг), с учётом максимума и остатка лимита копилки.
+   */
+  function debtPartOfRow(d, s, A) {
+    var row = calcRow(d, s, A);
+    return row ? row.debt : 0;
   }
 
   /** Внутренняя: зачислить заработок в копилки d (мутирует d.accumulators). */
@@ -385,9 +398,11 @@
       var actRow = null;
       for (var k = 0; k < rows.length; k++) if (rows[k] && rows[k].a === active.amount) { actRow = rows[k]; break; }
       if (!actRow) actRow = calcRow(d, s, active.amount);
-      deferred = active.amount * s.unforeseen.pct + sumPayments(s, 'incl');
+      // «Отложено» считается от СУММЫ ТРАНЗАКЦИИ (первый столбец), как и все проценты
+      var baseForDeferred = toNum(active.amount);
+      deferred = ceiling(baseForDeferred * s.unforeseen.pct, s.fees.roundStep) + sumPayments(s, 'incl');
       free = actRow ? actRow.free - deferred : 0;
-      deferredFormula = money(active.amount) + ' × ' + pct(s.unforeseen.pct) + ' + ' + money(sumPayments(s, 'incl'));
+      deferredFormula = money(baseForDeferred) + ' × ' + pct(s.unforeseen.pct) + ' + ' + money(sumPayments(s, 'incl'));
       freeFormula = 'свободные из расчёта ' + money(actRow ? actRow.free : 0) + ' − отложенные ' + money(deferred);
     }
 
@@ -401,7 +416,11 @@
       return {
         payment: e.payment,
         amount: e.amount,
-        debtPart: s.debt.pct > 0 ? ceiling(amt * s.debt.pct, s.fees.roundStep) : 0, // F15:F24
+        // F15:F24 — та же база, что и в автоматическом расчёте:
+                // F15:F24 — та же база, что и в автоматическом расчёте:
+        // процент берётся от полной суммы транзакции, до вычета комиссии.
+        // Иначе «Уйдёт на долг» в блоке заработков расходится со столбцом «Долг» в таблице.
+        debtPart: debtPartOfRow(d, s, amt),
         date: e.date,
         split: !!e.split
       };
@@ -509,8 +528,9 @@
     var ref = 100000;
     var r = calcRow(d, s, ref);
     if (!r) return 0;
-    var deferred = ref * s.unforeseen.pct + sumPayments(s, 'incl');
-    return Math.max(0, Math.round((r.free - deferred) / ref * 1000) / 10);
+    // и отложенные, и база доли — от СУММЫ ТРАНЗАКЦИИ (первый столбец)
+    var deferred = ceiling(r.a * s.unforeseen.pct, s.fees.roundStep) + sumPayments(s, 'incl');
+    return Math.max(0, r.a > 0 ? Math.round((r.free - deferred) / r.a * 1000) / 10 : 0);
   }
 
   /**
@@ -525,7 +545,7 @@
       var mid = Math.round((lo + hi) / 2);
       var r = calcRow(d, s, mid);
       if (!r) { lo = mid; continue; }
-      var deferred = r.a * s.unforeseen.pct + sumPayments(s, 'incl');
+      var deferred = ceiling(r.a * s.unforeseen.pct, s.fees.roundStep) + sumPayments(s, 'incl');
       if (r.free - deferred >= cost) hi = mid; else lo = mid;
     }
     return ceiling(hi, s.fees.roundStep);

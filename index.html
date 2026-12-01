@@ -311,7 +311,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
       <p class="sub">Сколько уже накоплено в каждой категории и сколько осталось до лимита.</p>
       <div style="margin-bottom:16px" id="kopilkiGrid"></div>
       <div class="card">
-        <p class="small-note" style="line-height:1.6;margin:0">С каждого поступления откладывается процент от суммы, но не больше <b>максимума за транзакцию</b> и не больше остатка до лимита копилки. Налог считается всегда. Долг откладывается, пока есть остаток до лимита. Фарма и уход делят один лимит: уход не начисляется, пока фарма не заполнена.</p>
+        <p class="small-note" style="line-height:1.6;margin:0">С каждой суммы откладывается процент <b>от суммы транзакции</b> (первый столбец), но не больше <b>максимума за транзакцию</b> и не больше остатка до лимита копилки. Налог считается всегда. Долг откладывается, пока есть остаток до лимита. Фарма и уход делят один лимит: уход не начисляется, пока фарма не заполнена.</p>
       </div>
 
       <h1 style="margin-top:26px">Платежи</h1>
@@ -356,7 +356,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
           <p class="hint">Поступление = сумма − МАКС(минимум; процент от суммы).</p>
           <div class="flex" style="margin:0 0 10px">
             <label class="switch"><input type="checkbox" id="feeOn" onchange="toggleFee(this.checked)"><i></i></label>
-            <span>Вычитать комиссию из поступления</span>
+            <span>Показывать столбец «Комиссия»</span>
           </div>
           <div class="flex">
             <div class="field"><label>Процент, %</label><input class="inp num sm" id="feePct"></div>
@@ -958,7 +958,7 @@ function renderSettings(){
   h += '<p class="caption">Категория автоматически перестаёт откладывать, когда копилка заполнена до лимита. Выключатель в последней колонке исключает категорию из расчёта совсем.</p>';
   els('settingsTable').innerHTML = h;
 
-  els('feeOn').checked = s.fees.enabled !== false;
+  els('feeOn').checked = state.ui.cols.fee !== false;
   els('feePct').value = Math.round(s.fees.feePct * 1000) / 10;
   els('feeMin').value = s.fees.feeMin;
   els('feeStep').value = s.fees.roundStep;
@@ -1198,8 +1198,9 @@ function saveFees(){
   refresh(); toast('Сохранено');
 }
 function toggleFee(on){
-  state.settings.fees = Object.assign({}, state.settings.fees || {}, { enabled: !!on });
-  refresh();
+  // комиссия вычитается всегда — переключатель только показывает/скрывает столбец
+  state.ui.cols.fee = !!on;
+  renderAuto(); storeSave();
 }
 function saveMiscUnused(){
   state.settings.unforeseen = { pct: (FinEngine.num(els('unfPct').value) || 0) / 100 };
