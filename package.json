@@ -8,16 +8,17 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node test-engine.js && node test-calendar.js && node test-payments.js && node test-history.js",
+    "test": "node test-engine.js && node test-calendar.js && node test-payments.js && node test-history.js && node test-multiline.js",
     "dist": "electron-builder",
-    "dist:win": "electron-builder --win"
+    "dist:win": "electron-builder --win",
+    "test:build-deps": "node scripts/check-build-deps.cjs"
   },
   "dependencies": {
-    "electron-updater": "^6.3.9"
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
-    "electron": "^30.0.0",
-    "electron-builder": "^24.13.3"
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
   },
   "build": {
     "appId": "com.oshi.kakeibo",
@@ -65,5 +66,20 @@
         "releaseType": "release"
       }
     ]
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "app-builder-lib": {
+      "tar": "8.1.0",
+      "minimatch": "11.0.10"
+    },
+    "node-gyp": {
+      "tar": "8.1.0"
+    },
+    "@electron/universal": {
+      "minimatch": "11.0.10"
+    }
   }
 }
