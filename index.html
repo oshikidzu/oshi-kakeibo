@@ -653,6 +653,13 @@ async function init(){
   state.ui.cols.tax = true;
 
   els('verLabel').textContent = 'v' + (window.__APP_VERSION__ || '1.0.0');
+
+if (window.finApi && typeof window.finApi.version === 'function') {
+  Promise.resolve()
+    .then(() => window.finApi.version())
+    .then(version => { els('verLabel').textContent = 'v' + version; })
+    .catch(() => {});
+}
   bindUpdateStatus();
   refresh();
   switchSec('home');
