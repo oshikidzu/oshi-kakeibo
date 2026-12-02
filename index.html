@@ -114,7 +114,6 @@ h1{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-.02em}
 .kpi-sum .of{font-size:12.5px;font-weight:500;color:var(--muted)}
 .pill{display:inline-block;font-size:10.5px;border-radius:999px;padding:1px 7px;background:var(--pill-bg);color:var(--pill-ink);font-weight:600;vertical-align:1px}
 .pill.grey{background:var(--tag-bg);color:var(--muted)}
-.goals-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:14px 16px;background:var(--panel);border-radius:14px}
 .goals-mode{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
 .goals-mode .gm-col:first-child{gap:7px}
 .gm-col .switch{display:inline-block}
@@ -122,10 +121,6 @@ h1{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-.02em}
 .gm-lbl{font-size:12.5px;color:var(--muted)}
 .gm-switch{margin-bottom:9px;align-self:flex-start}
 .gm-hint{padding-bottom:10px}
-.gt-right{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.gt-right>div{display:flex;justify-content:flex-end;align-items:baseline;gap:10px;min-width:230px}
-.gt-right span{color:var(--muted);font-size:11.5px}
-.gt-right b{font-size:14.5px;font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
 .tagcell{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .tagcell .tag{margin:0;background:var(--accent-soft);color:var(--accent-ink,var(--accent));font-weight:600}
 .tag-add{width:22px;height:22px;border-radius:50%;border:1px dashed var(--dashed-line);background:var(--card);color:var(--muted);font-size:13px;line-height:1;cursor:pointer;padding:0;flex:0 0 22px}
@@ -146,8 +141,6 @@ h1{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-.02em}
 .period-pick{width:170px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
 .priority-pick{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .priority-dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
-.goals-total span{color:var(--muted);font-size:13px}
-.goals-total b{font-size:16px}
 .lvlrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .chips-editor{display:flex;flex-wrap:wrap;gap:8px 10px;margin-bottom:4px}
 .edit-item{display:inline-flex;align-items:center;gap:2px}
@@ -365,13 +358,20 @@ tr.hl:hover td{background:var(--hl)}
 #payTable .pay-period{width:23%}#payTable .pay-include{width:10%}#payTable .pay-delete{width:5%}
 #payTable td:first-child .inp{width:100%;max-width:300px}
 #payTable .period-pick{width:100%;max-width:220px}
-.goals-total{width:fit-content;max-width:100%;margin-left:auto;justify-content:flex-end}
-.goals-total .gt-right>div{gap:24px;min-width:0}
 
 .top .right .history-btn{border:0;background:transparent;box-shadow:none;width:34px;height:34px;padding:0;font-size:23px;border-radius:10px}
 .top .right .history-btn:hover:not(:disabled){background:var(--btn-soft-hover)}
 .top .right #redoBtn{margin-right:14px}
 .top .right .history-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+#goalTable .goal-totals-row td{border-bottom:0;border-top:12px solid var(--card)}
+#goalTable .goal-total-cell{background:var(--panel);padding-top:14px;padding-bottom:14px;vertical-align:top}
+#goalTable .goal-total-cell span{display:block;color:var(--muted);font-size:11.5px;margin-bottom:7px;white-space:nowrap}
+#goalTable .goal-total-cell b{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#goalTable .goal-total-cost{border-radius:14px 0 0 14px;padding-right:23px}
+#goalTable .goal-total-need{border-radius:0 14px 14px 0}
+#goalTable .goal-totals-row:hover td{background:transparent}
+#goalTable .goal-totals-row:hover .goal-total-cell{background:var(--panel)}
 </style>
 </head>
 <body>
@@ -1134,11 +1134,11 @@ function renderGoals(){
       + '<td class="r"><b>' + (g.need == null ? '—' : mny(g.need)) + '</b></td>'
       + '<td style="text-align:right"><button class="btn x" onclick="goalDel(' + i + ')">✕</button></td></tr>';
   });
-  h += '</table>';
   const needSum = r.goals.reduce((a, g) => a + (g.need || 0), 0);
-  h += '<div class="goals-total" role="group" aria-label="Итог по целям">'
-    + '<div class="gt-right"><div><span>Общая стоимость</span><b>' + mny(r.goalsSum) + '</b></div>'
-    + '<div><span>Нужно заработать</span><b>' + mny(needSum) + '</b></div></div></div>';
+  h += '<tfoot><tr class="goal-totals-row"><td colspan="3"></td>'
+    + '<td class="r goal-total-cell goal-total-cost"><span>Общая стоимость</span><b>' + mny(r.goalsSum) + '</b></td>'
+    + '<td class="r goal-total-cell goal-total-need"><span>Нужно заработать</span><b>' + mny(needSum) + '</b></td>'
+    + '<td></td></tr></tfoot></table>';
   h += '<p class="caption">«Нужно заработать» считается ' + (gc.autoCalc === false
       ? 'по проценту ' + FinEngine.pct((gc.pct || 0) / 100) + ' из настроек.'
       : 'автоматически: с текущими копилками, платежами и непредвиденными до цели доходит ≈' + (r.goalsSharePct || 0) + '%.') + '</p>';
