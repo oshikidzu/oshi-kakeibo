@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OSHI Kakeibo</title>
+<title>OSHI Kakeibo — макет нового дизайна</title>
 <style>
+/* Цвета, оформление и типографика приложения */
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(assets/fonts/manrope-cyrillic-wght-normal.woff2) format("woff2-variations");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(assets/fonts/manrope-latin-wght-normal.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(assets/fonts/manrope-latin-ext-wght-normal.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
 :root{
   /* Фон */
   --bg:#f1f4f6; --card:#ffffff; --panel:#f6f8f9; --hover:#f4f7f8; --off-bg:#f1f3f5;
@@ -27,30 +32,50 @@
   /* Уведомление */
   --toast-bg:#1b2430; --toast-ink:#ffffff;
   /* Тени и затемнение */
-  --shadow:0 1px 2px rgba(16,32,48,.04),0 8px 24px rgba(16,32,48,.05);
+  --shadow:0 1px 2px rgba(16,32,48,.03),0 10px 30px rgba(16,32,48,.05);
   --shadow-pop:0 14px 40px rgba(16,32,48,.18);
   --shadow-modal:0 20px 60px rgba(16,32,48,.25);
   --overlay:rgba(20,28,36,.42);
 
-  --radius:16px;
+  --radius:20px;
 }
+/* Тёмная тема: базовые оттенки по референсу; акцент слегка тонирует интерфейс. */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#151519; --card:#1e1e1e; --panel:#25262c; --hover:#2b2c33; --off-bg:#25262b;
+  --ink:#f0f0f3; --muted:#b1b1bb; --zero:#9696a2; --icon:#a5a5b0; --off-ink:#a0a0aa;
+  --line:#383941; --row-line:#303139; --input-line:#4a4b54; --dashed-line:#62636f; --off-line:#404149;
+  --hl:#493d27; --hl-line:#a98344; --hl-ink:#f5d599;
+  --pos:#8bd1a9; --ok-bg:#263a2d; --ok-line:#486850; --ok-ink:#b8e8c3; --pill-bg:#35533b; --pill-ink:#c5efcd;
+  --warn-bg:#3e3424; --warn-line:#705b32; --warn-ink:#f3d499; --warn-bar:#d6ab62;
+  --neg:#ff9c96; --neg-soft:#462b2d; --btn-soft:#303139; --btn-soft-hover:#3c3d46;
+  --tag-bg:#303139; --tag-ink:#dedee5; --bar-track:#35363d; --off:#60616b; --knob:#ffffff;
+  --toast-bg:#e7e7ec; --toast-ink:#191a1e; --shadow:0 8px 24px rgba(0,0,0,.24);
+  --shadow-pop:0 14px 40px rgba(0,0,0,.5); --shadow-modal:0 20px 60px rgba(0,0,0,.6); --overlay:rgba(0,0,0,.68);
+}
+html[data-theme="dark"] .top .logo .mark img.mark-light{display:none}
+html[data-theme="dark"] .top .logo .mark img.mark-dark{display:block}
+html[data-theme="dark"] .top{box-shadow:0 10px 28px rgba(0,0,0,.28)}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+body{margin:0;font-family:"Manrope","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
 .app{display:flex;flex-direction:column;min-height:100vh}
-.top{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:8px 16px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
-.top .logo{display:flex;align-items:center;gap:10px;padding:2px 14px 2px 2px;border-right:1px solid var(--line);margin-right:8px}
-.top .logo .mark{width:32px;height:32px;border-radius:9px;background:transparent;display:grid;place-items:center;overflow:hidden;flex:0 0 32px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(16,32,48,.04),0 12px 32px rgba(16,32,48,.09);display:flex;align-items:center;gap:20px;padding:8px 10px;position:sticky;top:14px;z-index:20;flex-wrap:wrap;width:calc(100% - 64px);max-width:1176px;margin:14px auto 0}
+.top .logo{display:flex;align-items:center;gap:12px;padding:2px 8px 2px 2px;margin-right:8px}
+.top .logo .mark{width:36px;height:36px;border-radius:11px;background:transparent;display:grid;place-items:center;overflow:hidden;flex:0 0 36px}
 .top .logo .mark img{width:100%;height:100%;object-fit:contain;display:block}
 .top .logo .mark img.mark-dark{display:none}
-.top .logo b{font-size:15px;letter-spacing:.2px;white-space:nowrap}
-.top .logo span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap}
-.tabs{display:flex;gap:2px;flex-wrap:wrap}
-.tabs button{border:0;background:transparent;padding:9px 16px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;border-radius:9px;white-space:nowrap}
-.tabs button:hover{background:var(--hover)}
-.tabs button.active{background:var(--accent-soft);color:var(--accent-ink,var(--accent));font-weight:650;box-shadow:inset 0 -2px 0 var(--accent-mid,var(--accent))}
-.top .right{display:none}
-.top .right button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.top .logo .mark.logo-accent img{display:none!important}
+.top .logo .mark.logo-accent::before{content:"";width:100%;height:100%;display:block;background:var(--accent-ink,var(--accent));-webkit-mask-image:var(--logo-mask);mask-image:var(--logo-mask);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.top .logo b{font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.top .logo span{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 auto}
+.tabs button{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:10px 20px;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:999px;white-space:nowrap;transition:background .15s,color .15s}
+.tabs button:hover{background:var(--hover);color:var(--ink)}
+.tabs button.active{background:var(--accent-mid,var(--accent));color:var(--on-accent)}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.top .right button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.top .right:empty{display:none}
 
 /* ---------- боковая панель ---------- */
 .side{display:none}
@@ -68,28 +93,28 @@ body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;backgrou
 .side .foot button:hover{background:var(--hover)}
 
 /* ---------- контент ---------- */
-.main{flex:1;width:100%;padding:22px 26px 60px;max-width:1180px;margin:0 auto}
+.main{flex:1;width:100%;padding:28px 32px 72px;max-width:1240px;margin:0 auto}
 main section.sec{display:none}
 main section.sec.active{display:block;animation:fade .18s ease}
 @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-h1{margin:2px 0 4px;font-size:22px;font-weight:650}
-.sub{color:var(--muted);margin:0 0 18px;font-size:13.5px}
-.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
-.card h2{margin:0 0 4px;font-size:16px}
-.card .hint{color:var(--muted);font-size:12.5px;margin:4px 0 12px}
+h1{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:18px}
+.card h2{margin:0 0 4px;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.card .hint{color:var(--muted);font-size:12.5px;margin:6px 0 14px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .settings-stack{display:flex;flex-direction:column;gap:16px}
 .settings-stack .grid2{gap:16px}
-.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
 .kpi-grid .kpi{min-width:0}
 @media (max-width:760px){.kpi-grid{grid-template-columns:1fr}}
 .kpi.done{background:var(--ok-bg);border-color:var(--ok-line)}
 .kpi.blocked{background:var(--panel);opacity:.85}
-.kpi-sum{font-size:20px;font-weight:650;margin:6px 0 2px;letter-spacing:.2px}
+.kpi-sum{font-size:22px;font-weight:700;margin:8px 0 2px;letter-spacing:-.01em}
 .kpi-sum .of{font-size:12.5px;font-weight:500;color:var(--muted)}
 .pill{display:inline-block;font-size:10.5px;border-radius:999px;padding:1px 7px;background:var(--pill-bg);color:var(--pill-ink);font-weight:600;vertical-align:1px}
 .pill.grey{background:var(--tag-bg);color:var(--muted)}
-.goals-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;background:var(--panel);border-radius:12px}
+.goals-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:14px 16px;background:var(--panel);border-radius:14px}
 .goals-mode{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
 .goals-mode .gm-col:first-child{gap:7px}
 .gm-col .switch{display:inline-block}
@@ -105,23 +130,34 @@ h1{margin:2px 0 4px;font-size:22px;font-weight:650}
 .tagcell .tag{margin:0;background:var(--accent-soft);color:var(--accent-ink,var(--accent));font-weight:600}
 .tag-add{width:22px;height:22px;border-radius:50%;border:1px dashed var(--dashed-line);background:var(--card);color:var(--muted);font-size:13px;line-height:1;cursor:pointer;padding:0;flex:0 0 22px}
 .tag-add:hover{border-color:var(--accent-mid,var(--accent));color:var(--accent-ink,var(--accent));background:var(--accent-soft)}
-.popover{position:fixed;z-index:70;width:228px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-pop);padding:12px;display:none}
+.popover{position:fixed;z-index:70;width:228px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-pop);padding:12px;display:none}
 .popover.open{display:block}
 .pop-title{font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .pop-row{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:13.5px;cursor:pointer;border-radius:6px}
 .pop-row:hover{background:var(--hover)}
+.calendar-pop{width:280px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.calendar-head button,.calendar-day{border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;cursor:pointer;padding:7px}
+.calendar-head button:hover,.calendar-day:hover{background:var(--accent-soft)}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.calendar-weekday{font-size:11px;color:var(--muted);padding:6px 0}
+.calendar-day.selected{background:var(--accent-mid,var(--accent));color:var(--on-accent)}
+.date-button{width:160px;text-align:left;cursor:pointer}
+.period-pick{width:170px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}
+.priority-pick{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.priority-dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
 .goals-total span{color:var(--muted);font-size:13px}
 .goals-total b{font-size:16px}
 .lvlrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .chips-editor{display:flex;flex-wrap:wrap;gap:8px 10px;margin-bottom:4px}
 .edit-item{display:inline-flex;align-items:center;gap:2px}
-.icobtn{border:0;background:transparent;cursor:pointer;font-size:12px;line-height:1;color:var(--icon);padding:6px 7px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center}
+.icobtn{border:0;background:transparent;cursor:pointer;font-size:12px;line-height:1;color:var(--icon);padding:6px 7px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
 .icobtn:hover{background:var(--neg-soft);color:var(--neg)}
 .chip-edit{display:flex;align-items:center;justify-content:center;line-height:1;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 6px}
 .chip-edit .inp{text-align:center}
 .chip-edit .inp{border:0;background:transparent;padding:3px 2px;font-size:13px;width:auto}
 .chip-edit .inp:focus{outline:0;background:var(--card);border-radius:6px;box-shadow:0 0 0 2px var(--accent-soft)}
-.levels-editor{display:flex;flex-direction:column;gap:6px}
+.levels-editor{display:flex;flex-wrap:wrap;gap:8px 10px;margin-bottom:4px}
 .lvl-edit{display:flex;align-items:center;justify-content:center;line-height:1;gap:6px;width:fit-content;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 6px}
 .lvl-edit .inp{border:0;background:transparent;padding:3px 2px;font-size:13px;width:auto;text-align:center}
 .lvl-edit .inp:focus{outline:0;background:var(--card);border-radius:6px;box-shadow:0 0 0 2px var(--accent-soft)}
@@ -129,28 +165,28 @@ h1{margin:2px 0 4px;font-size:22px;font-weight:650}
 .swatch{width:34px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;flex:0 0 34px}
 .modal{position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
 .modal.open{display:flex}
-.modal .box{background:var(--card);border-radius:16px;width:100%;max-width:520px;padding:20px;box-shadow:var(--shadow-modal);position:relative;z-index:61}
+.modal .box{background:var(--card);border-radius:20px;width:100%;max-width:520px;padding:24px;box-shadow:var(--shadow-modal);position:relative;z-index:61}
 .modal{z-index:60}
 .modal .box .flex{position:relative;z-index:2}
 .modal h2{font-size:17px}
 .sums-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .sums-cell{display:flex;gap:6px;align-items:center}
 .sums-cell .inp{padding:7px 10px;font-size:13px}
-.btn.x.mini{padding:0;width:24px;height:24px;font-size:11px;flex:0 0 24px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
-.btn.x{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.btn.x.mini{padding:0;width:26px;height:26px;font-size:11px;flex:0 0 26px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.btn.x{padding:6px 10px;font-size:12px;border-radius:10px;background:var(--neg-soft);color:var(--neg)}
 @media (max-width:520px){.sums-grid{grid-template-columns:1fr}}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 @media (max-width:1000px){.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 
 /* KPI */
-.kpi{background:var(--card);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
-#realKpi{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0;background:none;box-shadow:none}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+#realKpi{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 #realKpi .kpi{border:1px solid var(--line);box-shadow:none}
 @media (max-width:760px){#realKpi{grid-template-columns:1fr}}
-.kpi .lbl{color:var(--muted);font-size:12.5px}
-.kpi .val{font-size:24px;font-weight:650;margin-top:4px;letter-spacing:.2px}
+.kpi .lbl{color:var(--muted);font-size:12.5px;font-weight:500}
+.kpi .val{font-size:26px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
 .kpi .val.small{font-size:19px}
-.kpi .cap{color:var(--muted);font-size:12px;margin-top:6px}
+.kpi .cap{color:var(--muted);font-size:12px;margin-top:8px}
 .kpi .val.neg{color:var(--neg)} .kpi .val.pos{color:var(--pos)}
 
 /* hero */
@@ -162,8 +198,8 @@ h1{margin:2px 0 4px;font-size:22px;font-weight:650}
 
 /* таблицы */
 table{width:100%;border-collapse:collapse;font-size:13.5px}
-th{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap}
-td{padding:8px 10px;border-bottom:1px solid var(--row-line);vertical-align:middle}
+th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.01em;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--row-line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.hl td{background:var(--hl)}
@@ -175,19 +211,19 @@ tr.hl td:last-child{border-radius:0 8px 8px 0}
 .badge{display:inline-block;font-size:11px;border-radius:999px;padding:2px 8px;background:var(--hl);border:1px solid var(--hl-line);color:var(--hl-ink);font-weight:600;margin-left:6px;vertical-align:1px}
 
 /* формы и кнопки */
-.inp, select.inp{width:100%;padding:8px 10px;border:1px solid var(--input-line);border-radius:9px;font:inherit;font-size:13.5px;background:var(--card);color:var(--ink)}
-.inp:focus{outline:2px solid var(--accent-soft);border-color:var(--accent-mid,var(--accent))}
+.inp, select.inp{width:100%;padding:8px 12px;border:1px solid var(--input-line);border-radius:12px;font:inherit;font-size:13.5px;background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.inp:focus{outline:0;border-color:var(--accent-mid,var(--accent));box-shadow:0 0 0 3px var(--accent-soft)}
 .inp.num{text-align:right;font-variant-numeric:tabular-nums}
 .inp.sm{width:110px}
 .inp.md{width:150px}
-.btn{background:var(--accent-mid,var(--accent));color:var(--on-accent);border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn{background:var(--accent-mid,var(--accent));color:var(--on-accent);border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:filter .15s,background .15s}
 .btn:hover{filter:brightness(1.05)}
-.btn.soft{background:var(--btn-soft);color:var(--ink);font-weight:500}
+.btn.soft{background:var(--btn-soft);color:var(--ink);font-weight:600}
 .btn.soft:hover{background:var(--btn-soft-hover)}
 .btn.danger{background:var(--neg-soft);color:var(--neg)}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
 .btn.ghost:hover{background:var(--hover)}
-.btn.x{padding:5px 9px;font-size:12px;border-radius:8px;background:var(--neg-soft);color:var(--neg)}
+.btn.x{padding:6px 10px;font-size:12px;border-radius:10px;background:var(--neg-soft);color:var(--neg)}
 .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .flex .grow{flex:1;min-width:140px}
 .field{display:flex;flex-direction:column;gap:5px}
@@ -195,6 +231,10 @@ tr.hl td:last-child{border-radius:0 8px 8px 0}
 .check{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer;user-select:none}
 input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.auto-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
+.auto-controls .chips{margin:0}
+.real-breakdown{margin-top:10px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.real-breakdown summary{cursor:pointer;color:var(--accent-ink,var(--accent));font-weight:600}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;user-select:none}
 .chip.on{background:var(--accent-soft);border-color:var(--accent-mid,var(--accent));color:var(--accent-ink,var(--accent));font-weight:600}
 .chip.blocked{background:var(--off-bg);border-color:var(--off-line);color:var(--off-ink);cursor:not-allowed}
@@ -208,26 +248,27 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:po
 .mini .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px}
 .mini .row b{color:var(--ink);font-weight:600}
 
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-ink);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-ink);padding:11px 20px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;box-shadow:0 10px 30px rgba(16,32,48,.22)}
 .toast.show{opacity:1}
 .small-note{color:var(--muted);font-size:12px}
 .frozen{background:var(--ok-bg);border:1px solid var(--ok-line)}
 .frozen b{color:var(--ok-ink)}
-.warnbox{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:12px;padding:10px 12px;font-size:12.5px;margin-top:10px}
+.warnbox{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:14px;padding:12px 14px;font-size:12.5px;margin-top:10px}
 
 .tabbar{display:flex;gap:2px;background:var(--card);border-bottom:1px solid var(--line);padding:0 16px;position:sticky;top:49px;z-index:19;overflow-x:auto}
 .tabbar button{border:0;background:transparent;padding:10px 16px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;border-radius:0;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabbar button:hover{background:var(--hover)}
 .tabbar button.active{color:var(--accent);font-weight:650;border-bottom-color:var(--accent)}
-.lvl{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:600;color:var(--on-accent)}
+.lvl{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:600;color:#ffffff}
 .tag{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12px;background:var(--tag-bg);color:var(--tag-ink);margin-right:4px}
 select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
-.pen{border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--muted);padding:4px 6px;border-radius:6px}
+.pen{border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--muted);padding:4px 6px;border-radius:8px}
 .pen:hover{background:var(--hover);color:var(--ink)}
 .switch{position:relative;display:block;width:38px;height:22px;min-width:38px;flex:0 0 38px;cursor:pointer}
 .switch input{position:absolute;opacity:0;width:0;height:0;margin:0}
 .switch i{position:absolute;left:0;top:0;width:38px;height:22px;background:var(--off);border-radius:999px;transition:background .15s;cursor:pointer;display:block}
 .switch i:before{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--knob);top:3px;left:3px;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.switch input:disabled + i{opacity:.5;cursor:not-allowed}
 .switch input:checked + i{background:var(--accent-mid,var(--accent));box-shadow:0 0 0 3px var(--accent-soft)}
 .switch input:checked + i:before{transform:translateX(16px)}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:1px}
@@ -256,14 +297,10 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 /* тёмные области (модалки) — тот же вид */
 .modal .box::-webkit-scrollbar-thumb{background:var(--accent-mid,var(--accent));background-clip:content-box}
 
-/* ---------- Тёмная тема системы: показываем светлый вариант иконки ---------- */
-@media (prefers-color-scheme: dark){
-  .top .logo .mark img.mark-light{display:none}
-  .top .logo .mark img.mark-dark{display:block}
-}
+
 
 @media (max-width:860px){
-  .top{padding:8px 10px;gap:4px}
+  .top{width:calc(100% - 28px);padding:8px 10px;gap:4px;border-radius:16px}
   .top .logo{border-right:0;margin-right:0;padding-right:6px}
   .top .logo span{display:none}
   .tabs{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
@@ -271,6 +308,27 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
   .main{padding:16px 14px 50px}
   .grid4{grid-template-columns:1fr 1fr}
 }
+
+/* ---------- Новые элементы макета ---------- */
+.tabs button svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+tr:hover td{background:var(--hover)}
+tr.hl:hover td{background:var(--hl)}
+/* 10 px отступ ячейки + рамка и 12 px отступа поля суммы. */
+#autoTable .transaction-text{padding-left:23px}
+#settingsTable td:last-child,#settingsTable th:last-child{text-align:right}
+#settingsTable .switch,#mainBlocksTable .switch{display:inline-block;vertical-align:middle}
+.set-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:40px}
+.set-row-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.set-row-right label{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.inp:disabled{background:var(--panel);color:var(--zero);border-color:var(--line);cursor:not-allowed}
+.dotpick{width:20px;height:20px;padding:0;border:0;border-radius:7px;background:none;cursor:pointer;flex:0 0 20px;overflow:hidden}
+.dotpick::-webkit-color-swatch-wrapper{padding:0}
+.dotpick::-webkit-color-swatch{border:1px solid var(--line);border-radius:7px}
+.accent-presets{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sw{width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 1px rgba(16,32,48,.14);transition:transform .15s,box-shadow .15s}
+.sw:hover{transform:scale(1.08)}
+.sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--c)}
+
 </style>
 </head>
 <body>
@@ -281,24 +339,22 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
       <div><b>OSHI Kakeibo</b><span>учёт для самозанятых</span></div>
     </div>
     <nav class="tabs" id="nav">
-      <button data-sec="home" class="active" data-row="1">Главная</button>
-      <button data-sec="money" data-row="1">Копилки · Платежи · Цели</button>
-      <button data-sec="settings" data-row="1">Настройки</button>
+      <button data-sec="home" class="active" data-row="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h3.5v-5.5h3V20.5H17a1.5 1.5 0 0 0 1.5-1.5V9.5"/></svg>Главная</button>
+      <button data-sec="money" data-row="1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M6 7V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>Копилки · Платежи · Цели</button>
+      <button data-sec="settings" data-row="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8"/><path d="M16 7h4"/><circle cx="14" cy="7" r="2"/><path d="M4 17h4"/><path d="M12 17h8"/><circle cx="10" cy="17" r="2"/></svg>Настройки</button>
     </nav>
-    <div class="right">
-      <span>v<span id="ver">—</span></span>
-    </div>
+    <div class="right"><button id="themeBtn" type="button" onclick="toggleTheme()" aria-label="Включить тёмную тему" title="Включить тёмную тему"><span aria-hidden="true">☾</span></button></div>
   </header>
 
   <main class="main">
     <!-- ================= ГЛАВНАЯ ================= -->
     <section class="sec active" id="sec-home">
       <div class="card">
-        <div class="flex" style="justify-content:space-between;align-items:flex-start;margin-bottom:4px">
-          <h2 style="margin:0">Автоматический расчёт</h2>
+        <h2>Автоматический расчёт</h2>
+        <div class="auto-controls">
+          <div class="chips" id="colChips"></div>
           <button class="btn soft" onclick="openSumsModal()" title="Изменить суммы и количество вариантов">✎ Суммы</button>
         </div>
-        <div class="chips" id="colChips"></div>
         <div id="autoTable"></div>
         <p class="caption" id="autoCaption"></p>
       </div>
@@ -320,7 +376,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 
       <div class="card">
         <h2>Реальные счета</h2>
-        <div class="kpi" id="realKpi"></div>
+        <div id="realKpi"></div>
       </div>
 
       <div class="card" id="blockMonthly">
@@ -388,6 +444,11 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
             <div class="field"><label>Округление до, ₽</label><input class="inp num sm" id="feeStep"></div>
             <button class="btn" onclick="saveFees()" style="margin-top:18px">Сохранить</button>
           </div>
+          <div class="flex" style="margin:16px 0 0">
+            <label class="switch"><input type="checkbox" id="cardNoFee" onchange="toggleCardNoFee(this.checked)"><i></i></label>
+            <label for="cardNoFee">Я получаю деньги на карту, не считать комиссию</label>
+          </div>
+          <p class="caption">Округление применяется к расчётам и остаётся доступным без комиссии.</p>
         </div>
   <div class="card" style="margin-bottom:0">
           <h2>Главный экран</h2>
@@ -398,20 +459,22 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
       <div class="grid2">
         <div class="card" style="margin-bottom:0">
           <h2>Акцентный цвет</h2>
-          <p class="hint">Цвет кнопок, вкладок и шкал.</p>
+          <p class="hint">Цвет кнопок, вкладок и шкал. Фон и линии слегка тонируются под выбранный цвет. Набор оттенков зависит от темы: светлой или тёмной.</p>
           <div class="flex">
-            <input type="color" id="accentColor" style="width:56px;height:38px;border:1px solid var(--line);border-radius:9px;padding:2px;background:var(--card);cursor:pointer" onchange="setAccent(this.value)">
+            <div class="accent-presets" id="accentPresets"></div>
             <span class="small-note" id="accentHex">—</span>
-            <button class="btn soft" onclick="setAccent('#17756b')">Сбросить</button>
           </div>
         </div>
         <div class="card" style="margin-bottom:0">
           <h2>Цели — сколько нужно заработать</h2>
           <p class="hint">Как считаются суммы в целях.</p>
-          <div class="flex" style="align-items:center;gap:12px;flex-wrap:nowrap">
+          <div class="set-row">
             <label class="switch" style="flex:0 0 38px"><input type="checkbox" id="goalsAuto" onchange="setGoalsAuto(this.checked)"><i></i></label>
-            <span class="small-note" id="goalsPctHint" style="flex:1;min-width:130px">считается автоматически</span>
-            <div class="field" style="flex:0 0 150px"><label style="white-space:nowrap">Процент на цели, %</label><input class="inp num sm" id="goalsPct" inputmode="decimal" onchange="setGoalsPct(this.value)"></div>
+            <span id="goalsPctHint">Считать автоматически</span>
+            <div class="set-row-right">
+              <label for="goalsPct">Процент на цели, %</label>
+              <input class="inp num" id="goalsPct" style="width:92px" inputmode="decimal" onchange="setGoalsPct(this.value)">
+            </div>
           </div>
         </div>
       </div>
@@ -457,10 +520,17 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
     </section>
   </main>
 </div>
+<div class="modal" id="taxNotice" role="dialog" aria-modal="true" aria-labelledby="taxNoticeText">
+  <div class="box" style="max-width:400px;text-align:center">
+    <h2 id="taxNoticeText" style="margin:0 0 18px">Налог отключить нельзя, ФНС будет ругаться!</h2>
+    <button class="btn" id="taxNoticeOk" onclick="closeTaxNotice()">ОК</button>
+  </div>
+</div>
+
 <div class="modal" id="sumsModal">
   <div class="box" style="max-width:520px">
     <h2 style="margin-bottom:2px">Суммы в авторасчёте</h2>
-    <p class="hint" style="margin:0 0 12px">Строки-варианты таблицы. Меняй, добавляй, удаляй.</p>
+    <p class="hint" style="margin:0 0 12px">Строки-варианты таблицы. Меняй, добавляй, удаляй — они всегда стоят по возрастанию.</p>
     <div id="sumsModalList" style="max-height:50vh;overflow:auto;padding-right:4px"></div>
     <div class="flex" style="margin-top:14px">
       <button class="btn soft" onclick="sumsModalAdd()">+ Сумма</button>
@@ -474,6 +544,20 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
   <div class="pop-title">Теги</div>
   <div id="tagPopList"></div>
   <button class="btn soft" style="width:100%;margin-top:8px" onclick="tagPopClose()">Готово</button>
+</div>
+
+<div class="popover calendar-pop" id="calendarPop" aria-label="Выбор даты"></div>
+
+<div class="popover" id="periodPop" role="group" aria-label="Период платежа">
+  <div class="pop-title">Период платежа</div>
+  <div id="periodPopList"></div>
+  <button class="btn soft" style="width:100%;margin-top:8px" onclick="periodPopClose()">Готово</button>
+</div>
+
+<div class="popover" id="priorityPop">
+  <div class="pop-title">Критичность</div>
+  <div id="priorityPopList"></div>
+  <button class="btn soft" style="width:100%;margin-top:8px" onclick="priorityPopClose()">Готово</button>
 </div>
 
 <div class="modal" id="renameModal">
@@ -492,6 +576,16 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 <script src="engine.js"></script>
 <script>
 /* ================= ХРАНИЛИЩЕ ================= */
+// Акцентные цвета: меняйте название и HEX-код в одном месте.
+const ACCENT_PRESETS = [
+  { name: 'Бирюзовый', color: '#2f6f6d' },
+  { name: 'Шалфей', color: '#6b7f6b' },
+  { name: 'Серо-синий', color: '#59718a' },
+  { name: 'Терракота', color: '#c46e4a' },
+  { name: 'Пыльная роза', color: '#c47c8a' },
+  { name: 'Слива', color: '#5b3a62' },
+  { name: 'Песочный', color: '#dcb482' }
+];
 const STORE_KEY = 'finansy_v2';
 async function storeLoad(){
   if (window.finApi && window.finApi.load) { try { return await window.finApi.load(); } catch(e){} }
@@ -518,6 +612,7 @@ function toast(msg){
 }
 
 function refresh(){
+  if (Array.isArray(state.settings.sumPresets)) state.settings.sumPresets = sortPresets(state.settings.sumPresets);
   R = FinEngine.compute(state.data, state.settings);
   state.data = R.data;
   state.settings = R.settings;
@@ -550,16 +645,18 @@ async function init(){
     }
     state.ui = Object.assign({ cols:{} }, saved.ui || {});
   }
+  applyTheme(state.settings.theme);
+  setupAccentLogo();
+  renderAccentPresets();
   state.ui.cols = Object.assign({ tax:true, pharma:true, care:true, debt:true, fee:false }, state.ui.cols || {});
+  // Налог всегда виден на главной, даже если раньше столбец скрывали.
+  state.ui.cols.tax = true;
 
-  window.finApi.version().then((version) => {
-    els('ver').textContent = version;
-    els('verLabel').textContent = 'v' + version;
-  }).catch(() => {});
+  els('verLabel').textContent = 'v' + (window.__APP_VERSION__ || '1.0.0');
   bindUpdateStatus();
   refresh();
   switchSec('home');
-  applyAccent((R && R.accent) || '#17756b');
+  applyAccent((R && R.accent) || '#2f6f6d');
 }
 
 /* ================= НАВИГАЦИЯ ================= */
@@ -592,26 +689,28 @@ function renderHome(){
 
 function renderAuto(){
   const r = R, n = r.names || {};
-  const chips = [['tax', n.tax||'Налог'],['pharma', n.pharma||'Фарма'],['care', n.care||'Уход/косметика'],['debt', n.debt||'Долг'],['fee','Комиссия']];
+  const noFee = !!r.settings.fees.cardNoFee;
+  const chips = [['tax', n.tax||'Налог'],['pharma', n.pharma||'Фарма'],['care', n.care||'Уход/косметика'],['debt', n.debt||'Долг'],['unforeseen',n.unforeseen||'Непредвиденные'], ...(noFee ? [] : [['fee','Комиссия']])];
   els('colChips').innerHTML = chips.map(([k,label]) => {
     const blocked = isColBlocked(k);
     const on = isColOn(k);
     const filled = r.filled && r.filled[k];
     return '<span class="chip' + (on ? ' on' : '') + (blocked ? ' blocked' : '') + '"'
-      + (blocked ? ' title="Уход не считается, пока фарма не набрала лимит"' : ' onclick="toggleCol(\'' + k + '\')" title="' + (on ? 'выключить — сумма не будет вычитаться' : 'включить в расчёт') + '"')
+      + (blocked ? ' title="Уход не считается, пока фарма не набрала лимит"' : ' onclick="toggleCol(\'' + k + '\')" title="' + (k === 'tax' ? 'Налог нельзя отключить' : (on ? 'выключить — сумма не будет вычитаться' : 'включить в расчёт')) + '"')
       + '>' + (on ? '☑' : '☐') + ' ' + label
       + (filled ? ' <span class="small-note">· заполнено</span>' : '')
       + (blocked ? ' <span class="small-note">· не набран лимит</span>' : '')
       + '</span>';
   }).join('');
-  const c = { tax: isColOn('tax'), pharma: isColOn('pharma'), care: isColOn('care'), debt: isColOn('debt'), fee: isColOn('fee') };
+  const c = { tax: isColOn('tax'), pharma: isColOn('pharma'), care: isColOn('care'), debt: isColOn('debt'), unforeseen: isColOn('unforeseen'), fee: !noFee && isColOn('fee') };
 
-  let h = '<table><tr><th>Транзакция</th><th class="r">Сумма поступления</th>'
+  let h = '<table><tr><th class="transaction-text">Транзакция</th>' + (noFee ? '' : '<th class="r">Сумма поступления</th>')
     + (c.fee ? '<th class="r">Комиссия</th>' : '')
     + (c.tax ? '<th class="r">' + esc(n.tax||'Налог') + '</th>' : '')
     + (c.pharma ? '<th class="r">' + esc(n.pharma||'Фарма') + '</th>' : '')
     + (c.care ? '<th class="r">' + esc(n.care||'Уход/косметика') + '</th>' : '')
     + (c.debt ? '<th class="r">' + esc(n.debt||'Долг') + '</th>' : '')
+    + (c.unforeseen ? '<th class="r">' + esc(n.unforeseen||'Непредвиденные') + '</th>' : '')
     + '<th class="r">Свободные</th></tr>';
 
   r.rows.forEach((row, i) => {
@@ -622,19 +721,20 @@ function renderAuto(){
     if (isCustom) {
       h += '<td><input class="inp num" style="width:120px;text-align:left" value="' + (r.customSum == null ? '' : r.customSum) + '" inputmode="decimal" onchange="setCustom(this.value)"></td>';
     } else {
-      h += '<td>' + mny(row.a) + '</td>';
+      h += '<td class="transaction-text">' + mny(row.a) + '</td>';
     }
-    h += '<td class="r">' + mny(row.b) + '</td>'
+    h += (noFee ? '' : '<td class="r">' + mny(row.b) + '</td>')
       + (c.fee ? '<td class="r zero">' + mny(row.fee) + '</td>' : '')
       + (c.tax ? '<td class="r">' + mny(row.tax) + '</td>' : '')
       + (c.pharma ? '<td class="r">' + mny(row.pharma) + '</td>' : '')
       + (c.care ? '<td class="r">' + mny(row.care) + '</td>' : '')
       + (c.debt ? '<td class="r">' + mny(row.debt) + '</td>' : '')
+      + (c.unforeseen ? '<td class="r">' + mny(row.unforeseen) + '</td>' : '')
       + '<td class="r"><b>' + mny(row.free) + '</b></td></tr>';
   });
   h += '</table>';
   els('autoTable').innerHTML = h;
-  els('autoCaption').textContent = '';
+  els('autoCaption').textContent = 'Непредвиденные уже вычтены из свободных. Учитываемые платежи вычитаются отдельно в блоке «Реальные счета».';
 }
 
 function isColBlocked(k){
@@ -650,9 +750,17 @@ function isColOn(k){
 
 function toggleCol(k){
   if (isColBlocked(k)) { toast('Уход включится, когда фарма наберёт лимит'); return; }
+  if (k === 'tax') {
+    state.ui.cols.tax = true;
+    renderAuto();
+    storeSave();
+    els('taxNotice').classList.add('open');
+    els('taxNoticeOk').focus();
+    return;
+  }
   const on = !isColOn(k);
-  if (k === 'fee' || k === 'tax') {
-    // налог и комиссия считаются всегда — галочка только скрывает столбец
+  if (k === 'fee') {
+    // Комиссия (кроме режима карты) считается независимо от видимости столбца
     state.ui.cols[k] = on;
     renderAuto(); storeSave();
     return;
@@ -661,6 +769,13 @@ function toggleCol(k){
   state.settings.enabled = Object.assign({}, state.settings.enabled || {}, { [k]: on });
   refresh();
   if (!on) toast('Выключено — сумма больше не вычитается из свободных');
+}
+
+function closeTaxNotice(){
+  els('taxNotice').classList.remove('open');
+  state.ui.cols.tax = true;
+  renderAuto();
+  storeSave();
 }
 
 function setCustom(v){
@@ -678,7 +793,7 @@ function renderEarnings(){
       + '<td><input class="inp" value="' + esc(e.payment) + '" placeholder="что за заработок" onchange="earnEdit(' + i + ',\'payment\',this.value)"></td>'
       + '<td class="r"><b>' + (e.amount == null || e.amount === '' ? '—' : mny(e.amount)) + '</b></td>'
       + '<td class="r">' + mny(e.debtPart) + '</td>'
-      + '<td><input class="inp" type="date" style="width:160px;margin-left:auto" value="' + esc(e.date) + '" onchange="earnEdit(' + i + ',\'date\',this.value)"></td>'
+      + '<td>' + dateButton('earn', i, e.date) + '</td>'
       + '<td style="text-align:center"><input type="checkbox" ' + (e.split ? 'checked' : '') + ' onchange="earnSplit(' + i + ',this.checked)"></td>'
       + '<td style="text-align:right"><button class="btn x" title="Удалить" onclick="earnDel(' + i + ')">✕</button></td></tr>';
   });
@@ -726,6 +841,49 @@ function earnDel(i){
   refresh();
 }
 
+/* Календарь в стиле приложения для заработков и дополнительных платежей. */
+let calendarState = null;
+function dateButton(type, i, value){
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : '';
+  const label = date ? date.split('-').reverse().join('.') : 'Выбрать дату';
+  return '<button type="button" class="inp date-button" onclick="openCalendar(\'' + type + '\',' + i + ',this)">' + label + ' ▦</button>';
+}
+function openCalendar(type, i, anchor){
+  const item = type === 'earn' ? state.data.earnings[i] : state.data.extraPayments[i];
+  if (!item) return;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') ? item.date : todayISO();
+  const parts = date.split('-').map(Number);
+  calendarState = {type, i, year:parts[0], month:parts[1]-1, selected:item.date || ''};
+  drawCalendar();
+  const pop = els('calendarPop'); pop.classList.add('open');
+  const rect = anchor.getBoundingClientRect();
+  pop.style.top = Math.max(12, Math.min(window.innerHeight-pop.offsetHeight-12, rect.bottom+6))+'px';
+  pop.style.left = Math.max(12, Math.min(rect.left, window.innerWidth-pop.offsetWidth-12))+'px';
+}
+function drawCalendar(){
+  const st = calendarState, pop = els('calendarPop'); if (!st) return;
+  pop.replaceChildren();
+  const header = document.createElement('div'); header.className='calendar-head';
+  const button = (text, label, fn) => { const b=document.createElement('button'); b.type='button'; b.textContent=text; b.setAttribute('aria-label',label); b.addEventListener('click',fn); return b; };
+  header.appendChild(button('‹','Предыдущий месяц',()=>calendarMove(-1)));
+  const title=document.createElement('strong'); title.textContent=new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric'}).format(new Date(st.year,st.month,1)); header.appendChild(title);
+  header.appendChild(button('›','Следующий месяц',()=>calendarMove(1))); pop.appendChild(header);
+  const grid=document.createElement('div'); grid.className='calendar-grid';
+  ['пн','вт','ср','чт','пт','сб','вс'].forEach(day=>{const el=document.createElement('span');el.className='calendar-weekday';el.textContent=day;grid.appendChild(el)});
+  const start=(new Date(st.year,st.month,1).getDay()+6)%7, count=new Date(st.year,st.month+1,0).getDate();
+  for(let n=0;n<start;n++) grid.appendChild(document.createElement('span'));
+  for(let n=1;n<=count;n++){
+    const date=String(st.year).padStart(4,'0')+'-'+String(st.month+1).padStart(2,'0')+'-'+String(n).padStart(2,'0');
+    const day=button(String(n),date,()=>calendarChoose(date));day.className='calendar-day'+(date===st.selected?' selected':'');grid.appendChild(day);
+  }
+  pop.appendChild(grid);
+  const today=button('Сегодня','Выбрать сегодняшнюю дату',()=>calendarChoose(todayISO()));today.className='btn soft';today.style.cssText='width:100%;margin-top:8px';pop.appendChild(today);
+}
+function calendarMove(delta){ const d=new Date(calendarState.year,calendarState.month+delta,1);calendarState.year=d.getFullYear();calendarState.month=d.getMonth();drawCalendar(); }
+function calendarChoose(date){ const st=calendarState; if (!st) return; els('calendarPop').classList.remove('open');calendarState=null; if(st.type==='earn') earnEdit(st.i,'date',date);else extraEdit(st.i,'date',date); }
+document.addEventListener('click', e=>{const pop=els('calendarPop');if(pop.classList.contains('open')&&!pop.contains(e.target)&&!e.target.closest('.date-button')){pop.classList.remove('open');calendarState=null;}});
+document.addEventListener('keydown', e=>{if(e.key==='Escape'){els('calendarPop').classList.remove('open');calendarState=null;}});
+
 /* ---------- Главная: реальные счета ---------- */
 function renderReal(){
   const r = R;
@@ -738,7 +896,8 @@ function renderReal(){
   const freeCls = r.free < 0 ? 'neg' : '';
   els('realKpi').innerHTML =
     '<div class="kpi"><div class="lbl">Отложенные финансы</div><div class="val">' + (r.active ? mny(r.deferred) : '—') + '</div>'
-    + '<div class="cap">' + (r.active ? '' : 'появится, когда будет активный заработок') + '</div></div>'
+    + '<div class="cap">' + (r.active ? '' : 'появится, когда будет активный заработок') + '</div>'
+    + (r.active ? '<details class="real-breakdown"><summary>Из чего складывается?</summary><div>Непредвиденные: ' + mny(r.deferred - FinEngine.sumPayments(r.settings, 'incl')) + ' (от суммы заработка с округлением)</div><div>Платежи с отметкой «Учитывать»: ' + mny(FinEngine.sumPayments(r.settings, 'incl')) + '</div><div>Вместе: ' + mny(r.deferred) + '</div></details>' : '') + '</div>'
     + '<div class="kpi"><div class="lbl">Свободные финансы</div><div class="val ' + freeCls + '">' + (r.active ? mny(r.free) : '—') + '</div>'
     + '<div class="cap">' + (r.active ? '' : 'появится, когда будет активный заработок') + '</div></div>';
 }
@@ -830,13 +989,38 @@ function renderPayments(){
 const PERIODS = ['Ежемесячно', 'Единоразово', 'Ежегодно'];
 function isMonthly(period){ return String(period || '').trim().toLowerCase() === 'ежемесячно'; }
 function periodSelect(i, cur){
-  const opts = PERIODS.slice();
-  if (cur && !opts.includes(cur)) opts.push(cur);
-  return '<select class="inp" style="width:170px;margin-left:auto" onchange="payEdit(' + i + ',\'period\',this.value)">'
-    + '<option value=""></option>'
-    + opts.map(o => '<option value="' + esc(o) + '"' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>').join('')
-    + '</select>';
+  return '<button type="button" class="inp period-pick" aria-haspopup="true" aria-label="Период платежа" onclick="periodPick(' + i + ',this)">' + esc(cur || 'Выбрать период') + '<span aria-hidden="true">⌄</span></button>';
 }
+function periodPick(i, anchor){
+  const payment = state.settings.payments[i];
+  if (!payment) return;
+  const current = payment.period || '';
+  const options = ['', ...PERIODS];
+  if (current && !options.includes(current)) options.push(current);
+  const pop = els('periodPop'), list = els('periodPopList');
+  list.replaceChildren();
+  options.forEach(option => {
+    const row = document.createElement('label'); row.className = 'pop-row';
+    const radio = document.createElement('input');
+    radio.type = 'radio'; radio.name = 'period-choice'; radio.checked = current === option;
+    radio.addEventListener('change', () => { periodPopClose(); payEdit(i, 'period', option); });
+    row.appendChild(radio); row.appendChild(document.createTextNode(option || 'Без периода'));
+    list.appendChild(row);
+  });
+  pop.classList.add('open'); anchor.setAttribute('aria-expanded','true');
+  const rect = anchor.getBoundingClientRect();
+  pop.style.top = Math.max(12, Math.min(window.innerHeight - pop.offsetHeight - 12, rect.bottom + 6)) + 'px';
+  pop.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - pop.offsetWidth - 12)) + 'px';
+}
+function periodPopClose(){
+  els('periodPop').classList.remove('open');
+  document.querySelectorAll('.period-pick[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded','false'));
+}
+document.addEventListener('click', e => {
+  const pop = els('periodPop');
+  if (pop.classList.contains('open') && !pop.contains(e.target) && !e.target.closest('.period-pick')) periodPopClose();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') periodPopClose(); });
 
 function payAdd(){ state.settings.payments.push({ name:'', amount:null, period:'', include:false }); refresh(); }
 function payEdit(i, field, val){
@@ -864,7 +1048,7 @@ function renderExtras(){
   let e = '<table><tr><th>Дата</th><th class="r">Сумма</th><th>Заметка</th><th></th></tr>';
   R.extraPayments.forEach((p, i) => {
     e += '<tr>'
-      + '<td><input class="inp" type="date" style="width:160px" value="' + esc(p.date) + '" onchange="extraEdit(' + i + ',\'date\',this.value)"></td>'
+      + '<td>' + dateButton('extra', i, p.date) + '</td>'
       + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (p.amount == null ? '' : p.amount) + '" inputmode="decimal" onchange="extraEdit(' + i + ',\'amount\',this.value)"></td>'
       + '<td><input class="inp" value="' + esc(p.note) + '" onchange="extraEdit(' + i + ',\'note\',this.value)"></td>'
       + '<td style="text-align:right"><button class="btn x" onclick="extraDel(' + i + ')">✕</button></td></tr>';
@@ -887,12 +1071,9 @@ function renderGoals(){
         + gt.map(t => '<span class="tag">' + esc(t) + '</span>').join('')
         + '<button class="tag-add" title="Добавить тег" onclick="tagPick(' + i + ', this)">+</button>'
         + '</div></td>'
-      + '<td><select class="inp" style="width:130px;font-weight:600;'
-        + (lvl ? 'background-color:' + esc(lvl.color) + ';border-color:' + esc(lvl.color) + ';color:#fff;' : '')
-        + '" onchange="goalEdit(' + i + ',\'priority\',this.value)">'
-          + '<option value=""' + (!g.priority ? ' selected' : '') + '>—</option>'
-          + levels.map(l => '<option value="' + esc(l.label) + '"' + (g.priority === l.label ? ' selected' : '') + ' style="background:var(--card);color:var(--ink);font-weight:400">' + esc(l.label) + '</option>').join('')
-        + '</select></td>'
+      + '<td><div class="tagcell"><button class="priority-pick" type="button" onclick="priorityPick(' + i + ',this)">'
+        + (lvl ? '<span class="priority-dot" style="background:' + esc(lvl.color) + '"></span>' + esc(lvl.label) : 'Выбрать')
+        + '</button></div></td>'
       + '<td><input class="inp" value="' + esc(g.title) + '" placeholder="что купить" onchange="goalEdit(' + i + ',\'title\',this.value)"></td>'
       + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (g.cost == null ? '' : g.cost) + '" inputmode="decimal" onchange="goalEdit(' + i + ',\'cost\',this.value)"></td>'
       + '<td class="r"><b>' + (g.need == null ? '—' : mny(g.need)) + '</b></td>'
@@ -947,6 +1128,35 @@ document.addEventListener('click', e => {
   if (!pop.contains(e.target) && !e.target.classList.contains('tag-add')) tagPopClose();
 });
 
+let priorityPopGoal = -1;
+function priorityPick(i, anchor){
+  tagPopClose();
+  priorityPopGoal = i;
+  const current = state.settings.goals[i].priority || '';
+  const pop = els('priorityPop');
+  const list = els('priorityPopList');
+  list.replaceChildren();
+  const levels = [{label:'', color:''}].concat((R.goalsConfig && R.goalsConfig.levels) || []);
+  levels.forEach(level => {
+    const row = document.createElement('label'); row.className = 'pop-row';
+    const radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'priority-choice'; radio.checked = level.label === current;
+    radio.addEventListener('change', () => { goalEdit(priorityPopGoal, 'priority', level.label); priorityPopClose(); });
+    row.appendChild(radio);
+    if (level.color) { const dot = document.createElement('span'); dot.className = 'priority-dot'; dot.style.background = level.color; row.appendChild(dot); }
+    row.appendChild(document.createTextNode(level.label || 'Без критичности'));
+    list.appendChild(row);
+  });
+  pop.classList.add('open');
+  const rect = anchor.getBoundingClientRect();
+  pop.style.top = Math.max(12, Math.min(window.innerHeight - pop.offsetHeight - 12, rect.bottom + 6)) + 'px';
+  pop.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - pop.offsetWidth - 12)) + 'px';
+}
+function priorityPopClose(){ els('priorityPop').classList.remove('open'); }
+document.addEventListener('click', e => {
+  const pop = els('priorityPop');
+  if (pop.classList.contains('open') && !pop.contains(e.target) && !e.target.closest('.priority-pick')) priorityPopClose();
+});
+
 function goalAdd(){ state.settings.goals.push({ tag:'', priority:'', title:'', cost:null }); refresh(); }
 function goalEdit(i, field, val){
   const g = state.settings.goals[i];
@@ -964,45 +1174,47 @@ function renderSettings(){
   const r = R, s = r.settings;
   const rows = [['tax'],['pharma'],['care'],['debt'],['unforeseen']];
   const enabled = r.enabled || {};
-  let h = '<table><tr><th>Категория</th><th class="r">Процент, %</th><th class="r">Лимит копилки, ₽</th><th class="r">Макс за транзакцию, ₽</th><th style="text-align:center">В расчёте</th></tr>';
+  let h = '<table><tr><th>Категория</th><th class="r">Процент, %</th><th class="r">Лимит копилки, ₽</th><th class="r">Макс за транзакцию, ₽</th><th class="r">В расчёте</th></tr>';
   rows.forEach(([k]) => {
     const c = s[k], p = Math.round(c.pct * 1000) / 10;
     const name = (r.names && r.names[k]) || k;
     const isUnf = k === 'unforeseen';
-    h += '<tr><td><span class="dot ' + (!isUnf && enabled[k] === false ? 'off' : 'on') + '"></span>'
+    h += '<tr><td><span class="dot ' + (enabled[k] === false ? 'off' : 'on') + '"></span>'
       + '<span class="catname">' + esc(name) + '</span> '
       + '<button class="pen" title="Переименовать" onclick="renameCat(\'' + k + '\')">✎</button></td>'
       + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + p + '" inputmode="decimal" onchange="setCat(\'' + k + '\',\'pct\',this.value)"></td>'
-      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (c.limit == null ? '' : c.limit) + '" placeholder="без лимита" inputmode="decimal" onchange="setCat(\'' + k + '\',\'limit\',this.value)"></td>'
-      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (c.max == null ? '' : c.max) + '" placeholder="без макс." inputmode="decimal" onchange="setCat(\'' + k + '\',\'max\',this.value)"></td>'
-      + '<td style="text-align:center">' + (isUnf ? '<span class="zero">—</span>'
-          : '<label class="switch" title="Включать категорию в расчёт"><input type="checkbox" ' + (enabled[k] !== false ? 'checked' : '') + ' onchange="toggleCat(\'' + k + '\',this.checked)"><i></i></label>')
+      + (isUnf ? '<td class="r zero">—</td>' : '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (c.limit == null ? '' : c.limit) + '" placeholder="без лимита" inputmode="decimal" onchange="setCat(\'' + k + '\',\'limit\',this.value)"></td>')
+      + (isUnf ? '<td class="r zero">—</td>' : '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (c.max == null ? '' : c.max) + '" placeholder="без макс." inputmode="decimal" onchange="setCat(\'' + k + '\',\'max\',this.value)"></td>')
+      + '<td class="r">' + '<label class="switch" title="Включать категорию в расчёт"><input type="checkbox" ' + (enabled[k] !== false ? 'checked' : '') + ' onchange="toggleCat(\'' + k + '\',this.checked)"><i></i></label>'
       + '</td></tr>';
   });
   h += '</table>';
   h += '<p class="caption">Категория автоматически перестаёт откладывать, когда копилка заполнена до лимита. Выключатель в последней колонке исключает категорию из расчёта совсем.</p>';
   els('settingsTable').innerHTML = h;
 
+  els('cardNoFee').checked = !!s.fees.cardNoFee;
+  els('feeOn').disabled = !!s.fees.cardNoFee;
+  els('feePct').disabled = !!s.fees.cardNoFee;
+  els('feeMin').disabled = !!s.fees.cardNoFee;
   els('feeOn').checked = state.ui.cols.fee !== false;
   els('feePct').value = Math.round(s.fees.feePct * 1000) / 10;
   els('feeMin').value = s.fees.feeMin;
   els('feeStep').value = s.fees.roundStep;
 
   // акцент
-  const acc = (R && R.accent) || '#17756b';
+  const acc = (R && R.accent) || '#2f6f6d';
   applyAccent(acc);
-  els('accentColor').value = acc;
-  els('accentHex').textContent = acc;
+  document.querySelectorAll('#accentPresets .sw').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === acc.toLowerCase()));
+  const sw = document.querySelector('#accentPresets .sw.on');
+  els('accentHex').textContent = (sw ? sw.dataset.name + ' · ' : '') + acc;
   document.documentElement.style.setProperty('--accent', acc);
 
   // цели
   const gc = s.goalsConfig || {};
   els('goalsAuto').checked = gc.autoCalc !== false;
+  els('goalsPct').disabled = gc.autoCalc !== false;
   els('goalsPct').value = gc.pct == null ? 30 : gc.pct;
-  els('goalsPct').disabled = gc.autoCalc !== false;
-  els('goalsPctHint').textContent = gc.autoCalc !== false ? 'считается автоматически' : 'ручной режим';
-  els('goalsPct').disabled = gc.autoCalc !== false;
-  els('goalsPct').value = gc.pct == null ? 20 : gc.pct;
+  els('goalsPctHint').textContent = gc.autoCalc !== false ? 'Считать автоматически' : 'Свой процент';
   elTagsEditor(gc);
   elLevelsEditor(gc);
 
@@ -1022,13 +1234,12 @@ function elTagsEditor(gc){
 }
 function elLevelsEditor(gc){
   const levels = gc.levels || [];
-  els('levelsEditor').innerHTML = '<div class="levels-editor">'
+  els('levelsEditor').innerHTML = '<div class="chips-editor">'
     + levels.map((l, i) =>
       '<div class="edit-item">'
-      + '<div class="lvl-edit">'
-      + '<input type="color" class="swatch" value="' + esc(l.color) + '" onchange="editLevelColor(' + i + ',this.value)">'
-      + '<input class="inp" value="' + esc(l.label) + '" onchange="editLevelLabel(' + i + ',this.value)" style="width:' + Math.max(78, (String(l.label).length * 8 + 30)) + 'px">'
-      + '<span class="lvl" style="background:' + esc(l.color) + ';font-size:11px">' + esc(l.label) + '</span>'
+      + '<div class="chip-edit">'
+      + '<input type="color" class="dotpick" value="' + esc(l.color) + '" title="Цвет уровня" onchange="editLevelColor(' + i + ',this.value)">'
+      + '<input class="inp" value="' + esc(l.label) + '" title="Название уровня" onchange="editLevelLabel(' + i + ',this.value)" style="width:' + Math.max(58, (String(l.label).length * 8 + 22)) + 'px">'
       + '</div>'
       + '<button class="icobtn" title="Удалить" onclick="delLevel(' + i + ')">✕</button></div>').join('')
     + '</div>'
@@ -1048,23 +1259,24 @@ function renderSumsModal(){
       + '<button class="btn x mini" onclick="sumsModalDel(' + i + ')">✕</button></div>').join('')
     + '</div>';
 }
+function sortPresets(list){ return list.slice().sort((a, b) => a - b); }
 function sumsModalEdit(i, v){
-  const list = (state.settings.sumPresets || R.sumPresets.slice());
+  const list = (state.settings.sumPresets || R.sumPresets.slice()).slice();
   list[i] = FinEngine.num(v) || 0;
-  state.settings.sumPresets = list.slice();
+  state.settings.sumPresets = sortPresets(list);
   refresh(); renderSumsModal();
 }
 function sumsModalDel(i){
   const list = (state.settings.sumPresets || R.sumPresets.slice()).slice();
   list.splice(i, 1);
-  state.settings.sumPresets = list;
+  state.settings.sumPresets = sortPresets(list);
   refresh(); renderSumsModal();
 }
 function sumsModalAdd(){
   const list = (state.settings.sumPresets || R.sumPresets.slice()).slice();
   const last = list[list.length - 1] || 1000;
   list.push(Math.round(last + 1000));
-  state.settings.sumPresets = list;
+  state.settings.sumPresets = sortPresets(list);
   refresh(); renderSumsModal();
 }
 function sumsModalReset(){
@@ -1075,16 +1287,19 @@ function sumsModalReset(){
 function presetAdd(){
   state.settings.sumPresets = (state.settings.sumPresets || R.sumPresets || []).slice();
   state.settings.sumPresets.push(5000);
+  state.settings.sumPresets = sortPresets(state.settings.sumPresets);
   refresh();
 }
 function presetEdit(i, v){
   state.settings.sumPresets = (state.settings.sumPresets || R.sumPresets || []).slice();
   state.settings.sumPresets[i] = FinEngine.num(v) || 0;
+  state.settings.sumPresets = sortPresets(state.settings.sumPresets);
   refresh();
 }
 function presetDel(i){
   state.settings.sumPresets = (state.settings.sumPresets || R.sumPresets || []).slice();
   state.settings.sumPresets.splice(i, 1);
+  state.settings.sumPresets = sortPresets(state.settings.sumPresets);
   refresh();
 }
 
@@ -1097,44 +1312,163 @@ function editLevelColor(i, v){ state.settings.goalsConfig.levels[i].color = v; r
 function delLevel(i){ state.settings.goalsConfig.levels.splice(i,1); refresh(); }
 function setGoalsAuto(on){ state.settings.goalsConfig = state.settings.goalsConfig || {}; state.settings.goalsConfig.autoCalc = !!on; refresh(); }
 function setGoalsPct(v){ state.settings.goalsConfig = state.settings.goalsConfig || {}; state.settings.goalsConfig.pct = FinEngine.num(v) || 0; refresh(); }
+function renderAccentPresets(){
+  const container = els('accentPresets');
+  container.replaceChildren();
+  ACCENT_PRESETS.forEach(({name, color}) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sw';
+    button.dataset.c = color;
+    button.dataset.name = name;
+    button.style.setProperty('--c', color);
+    button.title = name;
+    button.setAttribute('aria-label', name);
+    button.addEventListener('click', () => setAccent(color));
+    container.appendChild(button);
+  });
+}
+function setupAccentLogo(){
+  const mark = document.querySelector('.top .logo .mark');
+  const img = mark && mark.querySelector('.mark-light');
+  if (!img || !img.src || !window.CSS || !CSS.supports('mask-image', 'url("' + img.src + '")')) return;
+  mark.style.setProperty('--logo-mask', 'url("' + img.src + '")');
+  mark.classList.add('logo-accent');
+}
 function setAccent(hex){ state.settings.accent = hex; refresh(); }
+function applyTheme(theme){
+  const dark = theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const btn = els('themeBtn');
+  const label = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+  btn.title = label; btn.setAttribute('aria-label', label); btn.setAttribute('aria-pressed', String(dark));
+  btn.firstElementChild.textContent = dark ? '☀' : '☾';
+  // Убираем оттенки предыдущей темы перед считыванием базовой палитры.
+  Object.keys(TINT).forEach(k => document.documentElement.style.removeProperty('--' + k));
+  BASE = null;
+}
+function toggleTheme(){
+  state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(state.settings.theme);
+  refresh();
+}
 function applyAccent(hex){
   const root = document.documentElement.style;
-  root.setProperty('--accent', hex);
-  root.setProperty('--accent-soft', hexToSoft(hex));
-  root.setProperty('--accent-ink', hexToInk(hex));   // контрастный текст
-  root.setProperty('--accent-mid', hexToMid(hex));   // для полос и заливок
-}
-
-/* затемняем цвет, пока он не станет хорошо читаемым на белом */
-function hexToInk(hex){
-  const m = /^#([0-9a-f]{6})$/i.exec(hex);
-  if (!m) return '#17756b';
-  let n = parseInt(m[1], 16);
-  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  if (lum > 0.55) {  // слишком светлый — затемняем
-    const k = 0.52;
-    r = Math.round(r * k); g = Math.round(g * k); b = Math.round(b * k);
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) hex = '#2f6f6d';
+  const dark = document.documentElement.dataset.theme === 'dark';
+  let mid = hexToMid(hex), ink = hexToInk(hex), soft = hexToSoft(hex), line = hexToLine(hex);
+  if (dark) {
+    // В тёмной теме высветляем цвет, а подложки смешиваем с тёмной поверхностью.
+    let c = hexToRgb(hex);
+    while (contrast(c, [30,30,30]) < 5) c = c.map(v => v + (255-v)*0.08);
+    mid = rgbToHex(...c); ink = mid;
+    const mix = (weight) => rgbToHex(...c.map((v,i) => [30,30,30][i]*(1-weight)+v*weight));
+    soft = mix(0.19); line = mix(0.38);
   }
-  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+  root.setProperty('--accent', hex);
+  root.setProperty('--accent-soft', soft);
+  root.setProperty('--accent-line', line);
+  root.setProperty('--accent-ink', ink);
+  root.setProperty('--accent-mid', mid);
+  root.setProperty('--on-accent', contrast(hexToRgb(mid), [27,36,48]) >= contrast(hexToRgb(mid), [255,255,255]) ? '#1b2430' : '#ffffff');
+  if (!BASE) BASE = readBase();
+  Object.keys(TINT).forEach(k => {
+    let value = tint(BASE[k], hex, dark ? TINT[k]*0.45 : TINT[k]);
+    if (k === 'bg' && !dark) { const rgb = hexToRgb(value); value = rgbToHex(...rgb.map(v => v + (255 - v) * 0.35)); }
+    root.setProperty('--' + k, value);
+  });
 }
 
-/* средний оттенок для полос прогресса и кнопок */
-function hexToMid(hex){
+/* ---------- цветовые помощники ---------- */
+function hexToRgb(hex){
   const m = /^#([0-9a-f]{6})$/i.exec(hex);
-  if (!m) return '#17756b';
+  if (!m) return null;
   const n = parseInt(m[1], 16);
-  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  return '#' + [Math.round(r * 0.78), Math.round(g * 0.78), Math.round(b * 0.78)].map(v => v.toString(16).padStart(2, '0')).join('');
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
+function rgbToHex(r, g, b){
+  return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+}
+function lumOf(rgb){
+  const f = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+}
+function contrast(a, b){
+  const la = lumOf(a), lb = lumOf(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/* затемняем цвет ровно настолько, чтобы он хорошо читался на белом */
+function hexToInk(hex){
+  let c = hexToRgb(hex) || [47, 111, 109];
+  let r = c[0], g = c[1], b = c[2], n = 0;
+  while (contrast([r, g, b], [255, 255, 255]) < 4.5 && n++ < 80) { r *= 0.97; g *= 0.97; b *= 0.97; }
+  return rgbToHex(r, g, b);
+}
+/* заливки — почти тот же цвет, что и кружок, чуть глубже */
+function hexToMid(hex){
+  const c = hexToRgb(hex) || [47, 111, 109];
+  let rgb = c.map(v => v * 0.88);
+  while (Math.max(contrast(rgb, [255,255,255]), contrast(rgb, [27,36,48])) < 4.5) rgb = rgb.map(v => v * 0.97);
+  return rgbToHex(...rgb);
+}
+/* светлая подложка под акцентом */
 function hexToSoft(hex){
-  const m = /^#([0-9a-f]{6})$/i.exec(hex);
-  if (!m) return '#e3f2ef';
-  const n = parseInt(m[1], 16);
-  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  const mix = (c) => Math.round(c + (255 - c) * 0.86);
-  return '#' + [mix(r), mix(g), mix(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  const c = hexToRgb(hex) || [47, 111, 109];
+  const mix = v => Math.round(v + (255 - v) * 0.86);
+  return rgbToHex(mix(c[0]), mix(c[1]), mix(c[2]));
+}
+/* тонкая линия в цвете акцента */
+function hexToLine(hex){
+  const c = hexToRgb(hex) || [47, 111, 109];
+  const mix = v => Math.round(v + (255 - v) * 0.70);
+  return rgbToHex(mix(c[0]), mix(c[1]), mix(c[2]));
+}
+
+/* ---------- оттенок акцента в нейтральных цветах (OKLCH: светлота исходная, тон от акцента) ---------- */
+const TINT = {
+  'bg': 0.09, 'panel': 0.07, 'hover': 0.09, 'off-bg': 0.06,
+  'line': 0.14, 'row-line': 0.10, 'input-line': 0.14, 'dashed-line': 0.12, 'off-line': 0.08,
+  'btn-soft': 0.09, 'btn-soft-hover': 0.12, 'tag-bg': 0.09, 'bar-track': 0.09, 'off': 0.10,
+  'muted': 0.12, 'zero': 0.10, 'icon': 0.10, 'off-ink': 0.10, 'tag-ink': 0.10,
+  'ink': 0.16, 'toast-bg': 0.16
+};
+let BASE = null;
+function readBase(){
+  const cs = getComputedStyle(document.documentElement);
+  const o = {};
+  Object.keys(TINT).forEach(k => { o[k] = cs.getPropertyValue('--' + k).trim(); });
+  return o;
+}
+function rgbToOklch(rgb){
+  const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const r = lin(rgb[0]), g = lin(rgb[1]), b = lin(rgb[2]);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+  return [L, Math.hypot(A, B), (Math.atan2(B, A) * 180 / Math.PI + 360) % 360];
+}
+function oklchToHex(L, C, H){
+  const h = H * Math.PI / 180;
+  const A = C * Math.cos(h), B = C * Math.sin(h);
+  const l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
+  const m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
+  const s = Math.pow(L - 0.0894841775 * A - 1.2914855480 * B, 3);
+  const r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+  const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+  const b = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+  const gam = c => { c = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; return c * 255; };
+  return rgbToHex(gam(r), gam(g), gam(b));
+}
+function tint(base, accent, k){
+  const a = hexToRgb(base), b = hexToRgb(accent);
+  if (!a || !b) return base;
+  const A = rgbToOklch(a), B = rgbToOklch(b);
+  const C = Math.min(A[1] + B[1] * k, A[1] * 2 + 0.008);
+  return oklchToHex(A[0], C, B[2]);
 }
 
 function kopilkiPicker(){
@@ -1222,8 +1556,12 @@ function saveFees(){
   });
   refresh(); toast('Сохранено');
 }
+function toggleCardNoFee(on){
+  state.settings.fees = Object.assign({}, state.settings.fees || {}, {cardNoFee: !!on});
+  refresh();
+}
 function toggleFee(on){
-  // комиссия вычитается всегда — переключатель только показывает/скрывает столбец
+  // Этот переключатель только показывает или скрывает столбец; режим карты управляет расчётом.
   state.ui.cols.fee = !!on;
   renderAuto(); storeSave();
 }
@@ -1246,8 +1584,8 @@ function exportCSV(){
   const r = R;
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const lines = [];
-  lines.push(['Транзакция','Сумма поступления','Налог','Фарма','Уход/косметика','Долг','Свободные'].map(q).join(';'));
-  r.rows.forEach(row => { if (row) lines.push([row.a, row.b, row.tax, row.pharma, row.care, row.debt, row.free].map(q).join(';')); });
+  lines.push(['Транзакция','Сумма поступления','Налог','Фарма','Уход/косметика','Долг','Непредвиденные','Свободные'].map(q).join(';'));
+  r.rows.forEach(row => { if (row) lines.push([row.a, row.b, row.tax, row.pharma, row.care, row.debt, row.unforeseen, row.free].map(q).join(';')); });
   lines.push('');
   lines.push(['Заработок','Уйдет на долг','Дата','Разобрала?'].map(q).join(';'));
   r.earnings.forEach(e => lines.push([e.payment, e.debtPart, e.date, e.split ? 'да' : 'нет'].map(q).join(';')));
