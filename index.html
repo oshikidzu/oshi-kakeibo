@@ -357,6 +357,16 @@ tr.hl:hover td{background:var(--hl)}
 .payment-review .review-confirm{background:var(--accent-mid,var(--accent));color:var(--on-accent)}
 .payment-review button:disabled{opacity:.45;cursor:default}
 
+
+/* Payment editor: name, amount, period, include and delete; paid switches stay on Home. */
+#payTable{overflow-x:auto}
+#payTable table{table-layout:fixed;width:100%;min-width:760px}
+#payTable .pay-name{width:47%}#payTable .pay-amount{width:15%}
+#payTable .pay-period{width:23%}#payTable .pay-include{width:10%}#payTable .pay-delete{width:5%}
+#payTable td:first-child .inp{width:100%;max-width:300px}
+#payTable .period-pick{width:100%;max-width:220px}
+.goals-total{width:fit-content;max-width:100%;margin-left:auto;justify-content:flex-end}
+.goals-total .gt-right>div{gap:24px;min-width:0}
 </style>
 </head>
 <body>
@@ -428,9 +438,7 @@ tr.hl:hover td{background:var(--hl)}
         <div id="payTable"></div>
         <div class="flex" style="margin-top:12px;align-items:flex-end">
           <button class="btn soft" onclick="payAdd()">+ Добавить платёж</button>
-          <div style="margin-left:auto;text-align:right">
-            <div class="small-note">К оплате</div><b id="payIncluded">—</b>
-          </div>
+          <button type="button" class="btn soft" style="margin-left:auto" onclick="openPaymentReview()">Проверить оплаты</button>
         </div>
       </div>
       <div class="card">
@@ -964,7 +972,7 @@ function renderMonthly(){
   const month=monthLabel(book.month);
   els('blockMonthly').querySelector('h2').innerHTML='Ежемесячные расходы <span class="small-note">· '+esc(month)+'</span>';
   let h='<div class="kpi-grid" style="margin-bottom:18px"><div class="kpi '+(done?'frozen':'')+'"><div class="lbl">Осталось оплатить</div><div class="kpi-sum">'+(done?'Всё оплачено':mny(total))+'</div><div class="cap">'+(done?'В этом месяце больше нет платежей к оплате':'Неоплаченные платежи текущего месяца')+'</div></div>';
-  h+='<div class="kpi"><div class="lbl">Остаток после платежей</div><div class="kpi-sum '+(R.free-total<0?'neg':'')+'">'+(R.active?mny(R.free-total):'—')+'</div><div class="cap">Свободные минус оставшиеся платежи</div></div></div><h2 class="flex">Регулярные платежи<button type="button" class="btn soft" style="margin-left:auto" onclick="openPaymentReview()">Проверить оплаты</button></h2>';
+  h+='<div class="kpi"><div class="lbl">Остаток после платежей</div><div class="kpi-sum '+(R.free-total<0?'neg':'')+'">'+(R.active?mny(R.free-total):'—')+'</div><div class="cap">Свободные минус оставшиеся платежи</div></div></div><h2>Регулярные платежи</h2>';
   h+=rows.length?'<table class="payment-summary"><tr><th>Платёж</th><th class="r">Сумма</th><th class="r">Оплачено</th></tr>'+rows.map(p=>'<tr class="'+(p.paid?'payment-paid':'')+'"><td><span class="dot '+(p.paid?'off':'on')+'"></span>'+esc(p.name||'—')+(p.carry?' <span class="small-note">с переносом</span>':'')+'</td><td class="r">'+mny(p.amount)+'</td><td class="r">'+paidSwitch(p)+'</td></tr>').join('')+'</table>':'<p class="small-note">Нет платежей для учёта в этом месяце.</p>';
   els('monthlySummary').innerHTML=h;
 }
@@ -1018,16 +1026,15 @@ function accEdit(k, v){ state.data.accumulators[k] = FinEngine.num(v) || 0; refr
 /* ---------- Платежи ---------- */
 function renderPayments(){
   const rows=PaymentLedger.rows(state.settings,state.data);
-  let h='<table><tr><th>Платёж</th><th class="r">Сумма</th><th>Дата / период</th><th style="text-align:center">Учитывать?</th><th class="r">Оплачено</th><th></th></tr>';
+  let h='<table><colgroup><col class="pay-name"><col class="pay-amount"><col class="pay-period"><col class="pay-include"><col class="pay-delete"></colgroup><tr><th>Платёж</th><th class="r">Сумма</th><th>Дата / период</th><th style="text-align:center">Учитывать?</th><th></th></tr>';
   R.payments.forEach((p,i)=>{
     const row=rows.find(x=>x.id===p.id);
     h+='<tr class="'+(row&&row.paid?'payment-paid':'')+'"><td><input class="inp" value="'+esc(p.name)+'" placeholder="платёж" onchange="payEdit('+i+',\'name\',this.value)"></td>'
       +'<td class="r"><input class="inp num sm" style="margin-left:auto" value="'+(p.amount==null?'':p.amount)+'" inputmode="decimal" onchange="payEdit('+i+',\'amount\',this.value)"></td>'
       +'<td>'+periodSelect(i,p.period)+'</td><td style="text-align:center"><input type="checkbox" '+(p.include?'checked':'')+' onchange="payEdit('+i+',\'include\',this.checked)"></td>'
-      +'<td class="r">'+(row?paidSwitch(row):'—')+'</td><td class="r"><button class="btn x" aria-label="Удалить платёж" onclick="payDel('+i+')">✕</button></td></tr>';
+      +'<td class="r"><button class="btn x" aria-label="Удалить платёж" onclick="payDel('+i+')">✕</button></td></tr>';
   });
   els('payTable').innerHTML=h+'</table>';
-  els('payIncluded').textContent=mny(rows.filter(p=>!p.paid).reduce((a,p)=>a+p.amount,0));
 }
 const PERIODS = ['Ежемесячно', 'Единоразово', 'Ежегодно'];
 function isMonthly(period){ return String(period || '').trim().toLowerCase() === 'ежемесячно'; }
@@ -1124,8 +1131,8 @@ function renderGoals(){
   });
   h += '</table>';
   const needSum = r.goals.reduce((a, g) => a + (g.need || 0), 0);
-  h += '<div class="goals-total"><span>Всего</span>'
-    + '<div class="gt-right"><div><span>Стоимость</span><b>' + mny(r.goalsSum) + '</b></div>'
+  h += '<div class="goals-total" role="group" aria-label="Итог по целям">'
+    + '<div class="gt-right"><div><span>Общая стоимость</span><b>' + mny(r.goalsSum) + '</b></div>'
     + '<div><span>Нужно заработать</span><b>' + mny(needSum) + '</b></div></div></div>';
   h += '<p class="caption">«Нужно заработать» считается ' + (gc.autoCalc === false
       ? 'по проценту ' + FinEngine.pct((gc.pct || 0) / 100) + ' из настроек.'
