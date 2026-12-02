@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OSHI Kakeibo — макет нового дизайна</title>
+<title>OSHI Kakeibu</title>
 <style>
 /* Цвета, оформление и типографика приложения */
 @font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(assets/fonts/manrope-cyrillic-wght-normal.woff2) format("woff2-variations");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -329,6 +329,34 @@ tr.hl:hover td{background:var(--hl)}
 .sw:hover{transform:scale(1.08)}
 .sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--c)}
 
+
+/* 1.0.5 preview: preserve the existing layout, without sticky navigation. */
+.top,.tabbar{position:relative;top:auto}
+#autoTable table{table-layout:fixed;width:100%}
+#autoTable th,#autoTable td{padding-left:10px;padding-right:10px}
+#autoTable .transaction-text{padding-left:10px}
+#autoTable .inp{max-width:100%}
+.period-pick svg{flex:none;color:var(--muted)}
+.category-name{display:inline-block;width:calc(100% - 24px);border-color:transparent;background:transparent;padding:6px}
+.category-name:hover,.category-name:focus{border-color:var(--line)}
+.history-btn{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:23px;cursor:pointer}
+.history-btn:hover:not(:disabled){background:var(--btn-soft-hover)}
+.history-btn:disabled{opacity:.3;cursor:default}
+.payment-paid td{background:var(--ok-bg);color:var(--muted)}
+.payment-paid input.inp{color:var(--muted)}
+.payment-paid td:first-child{border-radius:12px 0 0 12px}.payment-paid td:last-child{border-radius:0 12px 12px 0}
+.payment-summary .switch,#payTable .switch{display:inline-block;vertical-align:middle}
+.switch input:focus-visible+i{outline:2px solid var(--accent);outline-offset:4px}
+.payment-review{text-align:center;border:1px solid var(--line);max-height:90vh;overflow:auto;color:var(--ink);background:var(--card);border-radius:22px;padding:28px;width:560px;box-shadow:var(--shadow-modal)}
+.payment-review::backdrop{background:var(--overlay);backdrop-filter:blur(4px)}
+.review-row{border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.review-amount{font-size:21px;font-weight:600;margin:8px 0 14px}
+.review-choices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.payment-review .btn.selected{background:var(--accent-mid,var(--accent));color:var(--on-accent)}
+.payment-review .btn.selected:hover,.payment-review .review-confirm:hover{filter:brightness(.95);color:var(--on-accent)}
+.payment-review .review-confirm{background:var(--accent-mid,var(--accent));color:var(--on-accent)}
+.payment-review button:disabled{opacity:.45;cursor:default}
+
 </style>
 </head>
 <body>
@@ -343,7 +371,7 @@ tr.hl:hover td{background:var(--hl)}
       <button data-sec="money" data-row="1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M6 7V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>Копилки · Платежи · Цели</button>
       <button data-sec="settings" data-row="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8"/><path d="M16 7h4"/><circle cx="14" cy="7" r="2"/><path d="M4 17h4"/><path d="M12 17h8"/><circle cx="10" cy="17" r="2"/></svg>Настройки</button>
     </nav>
-    <div class="right"><button id="themeBtn" type="button" onclick="toggleTheme()" aria-label="Включить тёмную тему" title="Включить тёмную тему"><span aria-hidden="true">☾</span></button></div>
+    <div class="right"><button class="history-btn" id="undoBtn" type="button" onclick="undoAction()" aria-label="Отменить" title="Нечего отменять · Ctrl+Z" disabled>↶</button><button class="history-btn" id="redoBtn" type="button" onclick="redoAction()" aria-label="Вернуть" title="Нечего возвращать · Ctrl+Shift+Z" disabled>↷</button><button id="themeBtn" type="button" onclick="toggleTheme()" aria-label="Включить тёмную тему" title="Включить тёмную тему"><span aria-hidden="true">☾</span></button></div>
   </header>
 
   <main class="main">
@@ -395,7 +423,7 @@ tr.hl:hover td{background:var(--hl)}
       </div>
 
       <h1 style="margin-top:26px">Платежи</h1>
-      <p class="sub">В «Отложенные финансы» попадают только отмеченные «Учитывать». При «Ежемесячно» галочка ставится сама.</p>
+      <p class="sub">«Учитывать» включает платёж в план расходов. «Оплачено» закрывает платёж текущего месяца, без повторного списания денег.</p>
       <div class="card">
         <div id="payTable"></div>
         <div class="flex" style="margin-top:12px;align-items:flex-end">
@@ -573,7 +601,10 @@ tr.hl:hover td{background:var(--hl)}
 </div>
 <div class="toast" id="toast"></div>
 
+<dialog class="payment-review" id="paymentReview" aria-labelledby="paymentReviewTitle"><div class="small-note" id="paymentReviewMonth"></div><h2 id="paymentReviewTitle">Все подписки оплачены?</h2><p class="small-note">Отметь каждый платёж перед переходом в следующий месяц.</p><div id="paymentReviewRows"></div><p class="small-note" id="paymentReviewTotals"></p><p class="small-note">При переносе долг сохранится. У ежемесячной подписки к нему добавится платёж за новый месяц.</p><button class="btn review-confirm" id="paymentReviewConfirm" onclick="confirmPaymentReview()" disabled>Подтвердить</button><br><button class="btn ghost" style="margin-top:12px" onclick="deferPaymentReview()">Решить позже</button></dialog>
 <script src="engine.js"></script>
+<script src="payments.js"></script>
+<script src="history.js"></script>
 <script>
 /* ================= ХРАНИЛИЩЕ ================= */
 // Акцентные цвета: меняйте название и HEX-код в одном месте.
@@ -592,6 +623,7 @@ async function storeLoad(){
   try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch(e){ return null; }
 }
 async function storeSave(){
+  trackHistory();
   const payload = { settings: state.settings, data: state.data, ui: state.ui, savedAt: Date.now() };
   if (window.finApi && window.finApi.save) { try { return await window.finApi.save(payload); } catch(e){} }
   try { localStorage.setItem(STORE_KEY, JSON.stringify(payload)); } catch(e){}
@@ -604,7 +636,7 @@ let R = null;
 const els = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mny = n => FinEngine.money(n);
-const todayISO = () => new Date().toISOString().slice(0,10);
+const todayISO = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 
 function toast(msg){
   const t = els('toast'); t.textContent = msg; t.classList.add('show');
@@ -627,6 +659,7 @@ function refresh(){
     state.data = R.data;
     state.settings = R.settings;
   }
+  PaymentLedger.ensure(state.settings, state.data);
   renderAll();
   storeSave();
 }
@@ -664,6 +697,10 @@ if (window.finApi && typeof window.finApi.version === 'function') {
   refresh();
   switchSec('home');
   applyAccent((R && R.accent) || '#2f6f6d');
+  historyReady = true; history.reset(state); updateHistoryButtons();
+  maybeReviewPayments();
+  setInterval(maybeReviewPayments, 60000);
+  window.addEventListener('focus', maybeReviewPayments);
 }
 
 /* ================= НАВИГАЦИЯ ================= */
@@ -741,7 +778,7 @@ function renderAuto(){
   });
   h += '</table>';
   els('autoTable').innerHTML = h;
-  els('autoCaption').textContent = 'Непредвиденные уже вычтены из свободных. Учитываемые платежи вычитаются отдельно в блоке «Реальные счета».';
+  els('autoCaption').textContent = 'Поступление распределяется между категориями и свободными деньгами. Платежи показаны отдельно ниже.';
 }
 
 function isColBlocked(k){
@@ -911,31 +948,25 @@ function renderReal(){
   els('realKpi').innerHTML =
     '<div class="kpi"><div class="lbl">Отложенные финансы</div><div class="val">' + (r.active ? mny(r.deferred) : '—') + '</div>'
     + '<div class="cap">' + (r.active ? '' : 'появится, когда будет активный заработок') + '</div>'
-    + (r.active ? '<details class="real-breakdown"><summary>Из чего складывается?</summary><div>Непредвиденные: ' + mny(r.deferred - FinEngine.sumPayments(r.settings, 'incl')) + ' (от суммы заработка с округлением)</div><div>Платежи с отметкой «Учитывать»: ' + mny(FinEngine.sumPayments(r.settings, 'incl')) + '</div><div>Вместе: ' + mny(r.deferred) + '</div></details>' : '') + '</div>'
+    + (r.active ? '<details class="real-breakdown"><summary>Из чего складывается?</summary>' + ['tax','pharma','care','debt','unforeseen'].map(k => '<div>' + esc(r.names[k]) + ': ' + mny(FinEngine.calcRow(r.data,r.settings,r.active.amount)[k]) + '</div>').join('') + '<div>Вместе: ' + mny(r.deferred) + '</div></details>' : '') + '</div>'
     + '<div class="kpi"><div class="lbl">Свободные финансы</div><div class="val ' + freeCls + '">' + (r.active ? mny(r.free) : '—') + '</div>'
     + '<div class="cap">' + (r.active ? '' : 'появится, когда будет активный заработок') + '</div></div>';
 }
 
 /* ---------- Ежемесячные расходы (сводка платежей) ---------- */
+function paidSwitch(p){
+  return '<label class="switch" title="Оплачено"><input type="checkbox" aria-label="Оплачено: ' + esc(p.name || 'платёж') + '" ' + (p.paid?'checked':'') + ' onchange="setPaymentPaid(\''+esc(p.id)+'\',this.checked)"><i></i></label>';
+}
+function setPaymentPaid(id,on){ PaymentLedger.toggle(state.settings,state.data,id,on); refresh(); }
 function renderMonthly(){
-  const r = R, p = r.payByPeriod || {};
-  const rows = (r.payments || []).filter(x => x.include !== false && x.amount);
-  const freeCls = (r.free - (p.monthlyTotal || 0)) < 0 ? 'neg' : '';
-  let h = '<div class="kpi-grid" style="margin-bottom:12px">'
-    + '<div class="kpi"><div class="lbl">В месяц</div><div class="kpi-sum">' + mny(p.monthlyTotal || 0) + '</div>'
-    + '<div class="cap">' + (p.yearly ? 'с учётом годовых: ' + mny(p.yearly) + ' / 12' : 'регулярные платежи') + '</div></div>'
-    + '<div class="kpi"><div class="lbl">Остаток после платежей</div><div class="kpi-sum ' + freeCls + '">'
-    + (r.active ? mny(r.free - (p.monthlyTotal || 0)) : '—') + '</div>'
-    + '<div class="cap">' + (r.active ? 'свободные минус платежи' : 'нужен активный заработок') + '</div></div>'
-    + '</div>';
-  if (rows.length) {
-    h += '<table><tr><th>Платёж</th><th>Период</th><th class="r">Сумма</th></tr>'
-      + rows.map(x => '<tr><td>' + esc(x.name || '—') + '</td><td>' + esc(x.period || '—') + '</td><td class="r"><b>' + mny(x.amount) + '</b></td></tr>').join('')
-      + '</table>';
-  } else {
-    h += '<p class="small-note" style="margin:0">Пока нет платежей с галочкой «Учитывать».</p>';
-  }
-  els('monthlySummary').innerHTML = h;
+  const rows=PaymentLedger.rows(state.settings,state.data), book=state.data.paymentBook;
+  const total=rows.filter(p=>!p.paid).reduce((a,p)=>a+p.amount,0), done=rows.length>0&&rows.every(p=>p.paid);
+  const month=monthLabel(book.month);
+  els('blockMonthly').querySelector('h2').innerHTML='Ежемесячные расходы <span class="small-note">· '+esc(month)+'</span>';
+  let h='<div class="kpi-grid" style="margin-bottom:18px"><div class="kpi '+(done?'frozen':'')+'"><div class="lbl">Осталось оплатить</div><div class="kpi-sum">'+(done?'Всё оплачено':mny(total))+'</div><div class="cap">'+(done?'В этом месяце больше нет платежей к оплате':'Неоплаченные платежи текущего месяца')+'</div></div>';
+  h+='<div class="kpi"><div class="lbl">Остаток после платежей</div><div class="kpi-sum '+(R.free-total<0?'neg':'')+'">'+(R.active?mny(R.free-total):'—')+'</div><div class="cap">Свободные минус оставшиеся платежи</div></div></div><h2>Регулярные платежи</h2>';
+  h+=rows.length?'<table class="payment-summary"><tr><th>Платёж</th><th class="r">Сумма</th><th class="r">Оплачено</th></tr>'+rows.map(p=>'<tr class="'+(p.paid?'payment-paid':'')+'"><td><span class="dot '+(p.paid?'off':'on')+'"></span>'+esc(p.name||'—')+(p.carry?' <span class="small-note">с переносом</span>':'')+'</td><td class="r">'+mny(p.amount)+'</td><td class="r">'+paidSwitch(p)+'</td></tr>').join('')+'</table>':'<p class="small-note">Нет платежей для учёта в этом месяце.</p>';
+  els('monthlySummary').innerHTML=h;
 }
 
 /* ---------- Копилки ---------- */
@@ -986,24 +1017,22 @@ function accEdit(k, v){ state.data.accumulators[k] = FinEngine.num(v) || 0; refr
 
 /* ---------- Платежи ---------- */
 function renderPayments(){
-  const r = R;
-  let h = '<table><tr><th>Платёж</th><th class="r">Сумма</th><th>Дата / период</th><th style="text-align:center">Учитывать?</th><th></th></tr>';
-  r.payments.forEach((p, i) => {
-    h += '<tr>'
-      + '<td><input class="inp" value="' + esc(p.name) + '" placeholder="платёж" onchange="payEdit(' + i + ',\'name\',this.value)"></td>'
-      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (p.amount == null ? '' : p.amount) + '" inputmode="decimal" onchange="payEdit(' + i + ',\'amount\',this.value)"></td>'
-      + '<td>' + periodSelect(i, p.period) + '</td>'
-      + '<td style="text-align:center"><input type="checkbox" ' + (p.include ? 'checked' : '') + ' onchange="payEdit(' + i + ',\'include\',this.checked)"' + '></td>'
-      + '<td style="text-align:right"><button class="btn x" onclick="payDel(' + i + ')">✕</button></td></tr>';
+  const rows=PaymentLedger.rows(state.settings,state.data);
+  let h='<table><tr><th>Платёж</th><th class="r">Сумма</th><th>Дата / период</th><th style="text-align:center">Учитывать?</th><th class="r">Оплачено</th><th></th></tr>';
+  R.payments.forEach((p,i)=>{
+    const row=rows.find(x=>x.id===p.id);
+    h+='<tr class="'+(row&&row.paid?'payment-paid':'')+'"><td><input class="inp" value="'+esc(p.name)+'" placeholder="платёж" onchange="payEdit('+i+',\'name\',this.value)"></td>'
+      +'<td class="r"><input class="inp num sm" style="margin-left:auto" value="'+(p.amount==null?'':p.amount)+'" inputmode="decimal" onchange="payEdit('+i+',\'amount\',this.value)"></td>'
+      +'<td>'+periodSelect(i,p.period)+'</td><td style="text-align:center"><input type="checkbox" '+(p.include?'checked':'')+' onchange="payEdit('+i+',\'include\',this.checked)"></td>'
+      +'<td class="r">'+(row?paidSwitch(row):'—')+'</td><td class="r"><button class="btn x" aria-label="Удалить платёж" onclick="payDel('+i+')">✕</button></td></tr>';
   });
-  h += '</table>';
-  els('payTable').innerHTML = h;
-  els('payIncluded').textContent = mny(r.paymentsIncluded);
+  els('payTable').innerHTML=h+'</table>';
+  els('payIncluded').textContent=mny(rows.filter(p=>!p.paid).reduce((a,p)=>a+p.amount,0));
 }
 const PERIODS = ['Ежемесячно', 'Единоразово', 'Ежегодно'];
 function isMonthly(period){ return String(period || '').trim().toLowerCase() === 'ежемесячно'; }
 function periodSelect(i, cur){
-  return '<button type="button" class="inp period-pick" aria-haspopup="true" aria-label="Период платежа" onclick="periodPick(' + i + ',this)">' + esc(cur || 'Выбрать период') + '<span aria-hidden="true">⌄</span></button>';
+  return '<button type="button" class="inp period-pick" aria-haspopup="true" aria-label="Период платежа" onclick="periodPick(' + i + ',this)">' + esc(cur || 'Выбрать период') + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
 }
 function periodPick(i, anchor){
   const payment = state.settings.payments[i];
@@ -1192,10 +1221,9 @@ function renderSettings(){
   rows.forEach(([k]) => {
     const c = s[k], p = Math.round(c.pct * 1000) / 10;
     const name = (r.names && r.names[k]) || k;
-    const isUnf = k === 'unforeseen';
+    const isUnf = k === 'unforeseen' || k === 'tax';
     h += '<tr><td><span class="dot ' + (enabled[k] === false ? 'off' : 'on') + '"></span>'
-      + '<span class="catname">' + esc(name) + '</span> '
-      + '<button class="pen" title="Переименовать" onclick="renameCat(\'' + k + '\')">✎</button></td>'
+      + '<input class="inp category-name" aria-label="Название категории" value="'+esc(name)+'" onchange="renameCategory(\''+k+'\',this.value)"></td>'
       + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + p + '" inputmode="decimal" onchange="setCat(\'' + k + '\',\'pct\',this.value)"></td>'
       + (isUnf ? '<td class="r zero">—</td>' : '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (c.limit == null ? '' : c.limit) + '" placeholder="без лимита" inputmode="decimal" onchange="setCat(\'' + k + '\',\'limit\',this.value)"></td>')
       + (isUnf ? '<td class="r zero">—</td>' : '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (c.max == null ? '' : c.max) + '" placeholder="без макс." inputmode="decimal" onchange="setCat(\'' + k + '\',\'max\',this.value)"></td>')
@@ -1537,6 +1565,7 @@ function toggleCat(k, on){
   refresh();
 }
 let renameKey = null;
+function renameCategory(k,value){ if(!value.trim()){renderSettings();toast('Название не может быть пустым');return;} state.settings.names[k]=value.trim();refresh(); }
 function renameCat(k){
   renameKey = k;
   els('renameInput').value = (state.settings.names && state.settings.names[k]) || catLabel(k);
@@ -1717,6 +1746,98 @@ function updOnStatus(msg){
 async function checkUpdates(){
   await manualUpdate();
 }
+
+/* Shared history records committed, normalized state, not focus/navigation. */
+const history = new ActionHistory(10);
+let historyReady=false, historyRestoring=false;
+function trackHistory(){
+  if(!historyReady||historyRestoring)return;
+  history.record(state);updateHistoryButtons();
+}
+function updateHistoryButtons(){
+  const u=els('undoBtn'),r=els('redoBtn');
+  u.disabled=!history.past.length;r.disabled=!history.future.length;
+  u.title=history.past.length?'Отменить: '+ActionHistory.label(history.past.at(-1),history.current)+' · Ctrl+Z':'Нечего отменять · Ctrl+Z';
+  r.title=history.future.length?'Вернуть: '+ActionHistory.label(history.current,history.future.at(-1))+' · Ctrl+Shift+Z / Ctrl+Y':'Нечего возвращать · Ctrl+Shift+Z / Ctrl+Y';
+  u.setAttribute('aria-label',u.title);r.setAttribute('aria-label',r.title);
+}
+function restoreHistory(next){
+  if(!next)return;
+  historyRestoring=true;state=next;
+  document.querySelectorAll('.modal.open,.pop.open').forEach(n=>n.classList.remove('open'));
+  ['calendarPop','periodPop','tagPop','priorityPop'].forEach(id=>els(id)?.classList.remove('open'));
+  calendarState=null;
+  els('paymentReview').close();reviewDeferredUntil=Date.now()+60000;
+  applyTheme(state.settings.theme);refresh();
+  history.current=JSON.stringify(state);historyRestoring=false;updateHistoryButtons();
+}
+function undoAction(){restoreHistory(history.undo());}
+function redoAction(){restoreHistory(history.redo());}
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  // Preserve native text-editing history while an editable field has focus.
+  if(e.target.closest('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable="true"]'))return;
+  if(e.code==='KeyZ'){e.preventDefault();e.shiftKey?redoAction():undoAction();}
+  else if(e.code==='KeyY'&&!e.shiftKey){e.preventDefault();redoAction();}
+});
+
+if (window.finApi && window.finApi.onHistoryShortcut) window.finApi.onHistoryShortcut(action => {
+  const el=document.activeElement;
+  if (el && el.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable="true"]')) {
+    window.finApi.textHistory(action);return;
+  }
+  action==='redo'?redoAction():undoAction();
+});
+let reviewAnswers={},reviewRows=[],reviewDeferredUntil=0;
+function monthLabel(m){const [y,n]=m.split('-').map(Number);return new Date(y,n-1,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'});}
+function deferPaymentReview(){els('paymentReview').close();reviewDeferredUntil=Date.now()+3600000;}
+function maybeReviewPayments(){
+  if(!historyReady||Date.now()<reviewDeferredUntil||els('paymentReview').open)return;
+  const now=new Date(),current=PaymentLedger.month(now),book=state.data.paymentBook;
+  if(!book)return;
+  const monthEnd=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()===now.getDate();
+  const stale=book.month<current;
+  if(!stale&&!(book.month===current&&monthEnd&&!book.reviewed))return;
+  const rows=PaymentLedger.rows(state.settings,state.data);
+  const pending=rows.filter(p=>!p.paid&&typeof p.entry.reviewAnswer!=='boolean');
+  if(!pending.length){
+    if(stale){
+      const answers={};rows.forEach(p=>answers[p.id]=p.paid||p.entry.reviewAnswer===true);
+      PaymentLedger.closeMonth(state.settings,state.data,answers);refresh();
+      setTimeout(maybeReviewPayments,0);
+    }
+    return;
+  }
+  openPaymentReview();
+}
+function openPaymentReview(){
+  reviewRows=PaymentLedger.rows(state.settings,state.data).filter(p=>!p.paid);
+  if(!reviewRows.length){toast('Все платежи оплачены');return;}
+  reviewAnswers={};renderPaymentReview();els('paymentReview').showModal();
+}
+function reviewChoose(id,yes){reviewAnswers[id]=yes;renderPaymentReview();}
+function renderPaymentReview(){
+  els('paymentReviewMonth').textContent='Проверка за '+monthLabel(state.data.paymentBook.month);
+  els('paymentReviewRows').innerHTML=reviewRows.map(p=>'<div class="review-row"><b>'+esc(p.name||'Без названия')+'</b><div class="review-amount">'+mny(p.amount)+'</div><div class="review-choices">'+[true,false].map(yes=>'<button class="btn soft '+(reviewAnswers[p.id]===yes?'selected':'')+'" aria-pressed="'+(reviewAnswers[p.id]===yes)+'" onclick="reviewChoose(\''+p.id+'\','+yes+')">'+(yes?'Да, оплачено':'Нет, перенести')+'</button>').join('')+'</div></div>').join('');
+  let total=0,paid=0,carry=0;reviewRows.forEach(p=>{total+=p.amount;if(reviewAnswers[p.id]===true)paid+=p.amount;if(reviewAnswers[p.id]===false)carry+=p.amount;});
+  els('paymentReviewTotals').textContent='Всего: '+mny(total)+' · Оплачено: '+mny(paid)+' · Перенести: '+mny(carry);
+  els('paymentReviewConfirm').disabled=!reviewRows.every(p=>typeof reviewAnswers[p.id]==='boolean');
+}
+function confirmPaymentReview(){
+  if(!reviewRows.every(p=>typeof reviewAnswers[p.id]==='boolean'))return;
+  const book=state.data.paymentBook;
+  if(book.month<PaymentLedger.month()){
+    const answers={};PaymentLedger.rows(state.settings,state.data).forEach(p=>answers[p.id]=p.paid||reviewAnswers[p.id]===true);
+    PaymentLedger.closeMonth(state.settings,state.data,answers);
+  }else{
+    reviewRows.forEach(p=>{
+      PaymentLedger.toggle(state.settings,state.data,p.id,reviewAnswers[p.id]);
+      book.entries[p.id].reviewAnswer=reviewAnswers[p.id];
+    });book.reviewed=true;
+  }
+  els('paymentReview').close();refresh();setTimeout(maybeReviewPayments,0);
+}
+els('paymentReview').addEventListener('cancel',()=>{reviewDeferredUntil=Date.now()+3600000;});
 
 init();
 </script>

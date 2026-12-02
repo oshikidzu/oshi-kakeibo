@@ -8,6 +8,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node test-engine.js && node test-calendar.js && node test-payments.js && node test-history.js",
     "dist": "electron-builder",
     "dist:win": "electron-builder --win"
   },
@@ -30,6 +31,8 @@
       "preload.js",
       "index.html",
       "engine.js",
+      "payments.js",
+      "history.js",
       "package.json",
       "icon.ico",
       "icon-dark.ico",

@@ -102,8 +102,9 @@ if (share > 0) {
   eq('непредвиденные выключены', E.calcRow(off.data,off.settings,10000).unforeseen,0);
   eq('разница свободных в таблице', E.calcRow(off.data,off.settings,10000).free - E.calcRow(on.data,on.settings,10000).free,1000);
   const withPayment = E.compute(data, {payments:[{name:'Пример',amount:300,include:true}], enabled:{unforeseen:true}});
-  eq('реальные свободные = таблица минус платёж, без повторного вычитания', withPayment.free, E.calcRow(withPayment.data,withPayment.settings,10000).free - 300);
-  eq('отложенные = непредвиденные плюс платёж', withPayment.deferred,1300);
+  eq('реальные свободные = таблица, платежи отдельно', withPayment.free, E.calcRow(withPayment.data,withPayment.settings,10000).free);
+  eq('отложенные = все категории без платежей', withPayment.deferred,4500);
+  eq('сохранение поступления: отложенные + свободные', withPayment.deferred+withPayment.free,9650);
   eq('доля целей без повторного вычитания', withPayment.goalsSharePct, E.effectiveGoalShare(withPayment.data,withPayment.settings));
   eq('отложенные отличаются на непредвиденные', on.deferred - off.deferred,1000);
   eq('свободные реальные отличаются на непредвиденные', off.free - on.free,1000);

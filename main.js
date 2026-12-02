@@ -118,7 +118,7 @@ function createWindow() {
     autoHideMenuBar: true,
     backgroundColor: '#f1f4f6',
     icon: appIconPath(),
-    title: 'OSHI Kakeibo',
+    title: 'OSHI Kakeibu',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -136,6 +136,16 @@ function createWindow() {
     win.once('ready-to-show', () => { try { win.maximize(); } catch (e) {} });
   }
 
+  // Route shortcuts before Electron's default Edit menu consumes them.
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || !(input.control || input.meta) || input.alt) return;
+    const key = String(input.key).toLowerCase();
+    const undo = input.code === 'KeyZ' || key === 'z';
+    const redo = input.code === 'KeyY' || key === 'y';
+    if (!undo && !(redo && !input.shift)) return;
+    event.preventDefault();
+    win.webContents.send('history-shortcut', redo || input.shift ? 'redo' : 'undo');
+  });
   win.loadFile(path.join(__dirname, 'index.html'));
 
   // сохраняем геометрию при изменении и закрытии
@@ -233,6 +243,10 @@ function initUpdater() {
 }
 
 /* ---------- IPC ---------- */
+ipcMain.on('fin:text-history', (event, action) => {
+  if (action === 'undo') event.sender.undo();
+  else if (action === 'redo') event.sender.redo();
+});
 ipcMain.handle('fin:version', () => app.getVersion());
 ipcMain.handle('fin:load', () => readData());
 ipcMain.handle('fin:save', (_e, payload) => {
