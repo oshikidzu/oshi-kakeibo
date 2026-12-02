@@ -59,7 +59,7 @@ function loadWindowState() {
   try {
     const raw = fs.readFileSync(windowStateFile(), 'utf8');
     const st = JSON.parse(raw);
-    // проверяем сохранённые размеры окна
+    // базовая проверка, чтобы не открыть окно за пределами экрана
     if (st && Number.isFinite(st.width) && Number.isFinite(st.height)) {
       return {
         width: Math.max(900, Math.round(st.width)),
@@ -233,6 +233,7 @@ function initUpdater() {
 }
 
 /* ---------- IPC ---------- */
+ipcMain.handle('fin:version', () => app.getVersion());
 ipcMain.handle('fin:load', () => readData());
 ipcMain.handle('fin:save', (_e, payload) => {
   try { return writeData(payload); } catch (e) { return false; }

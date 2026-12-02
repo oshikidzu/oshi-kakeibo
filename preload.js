@@ -1,7 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('finApi', {
-  version: () => require('./package.json').version,
+  version: () => ipcRenderer.invoke('fin:version'),
   load: () => ipcRenderer.invoke('fin:load'),
   save: (payload) => ipcRenderer.invoke('fin:save', payload),
   checkUpdates: () => ipcRenderer.invoke('fin:check-updates'),
@@ -21,3 +21,6 @@ contextBridge.exposeInMainWorld('finApi', {
 let version = '';
 try { version = require('./package.json').version || ''; } catch (e) {}
 contextBridge.exposeInMainWorld('__APP_VERSION__', version);
+ipcRenderer.invoke('fin:version').then((v) => {
+  if (v) window.__APP_VERSION__ = v;
+}).catch(() => {});
