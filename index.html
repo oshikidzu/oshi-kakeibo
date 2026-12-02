@@ -964,7 +964,7 @@ function renderMonthly(){
   const month=monthLabel(book.month);
   els('blockMonthly').querySelector('h2').innerHTML='Ежемесячные расходы <span class="small-note">· '+esc(month)+'</span>';
   let h='<div class="kpi-grid" style="margin-bottom:18px"><div class="kpi '+(done?'frozen':'')+'"><div class="lbl">Осталось оплатить</div><div class="kpi-sum">'+(done?'Всё оплачено':mny(total))+'</div><div class="cap">'+(done?'В этом месяце больше нет платежей к оплате':'Неоплаченные платежи текущего месяца')+'</div></div>';
-  h+='<div class="kpi"><div class="lbl">Остаток после платежей</div><div class="kpi-sum '+(R.free-total<0?'neg':'')+'">'+(R.active?mny(R.free-total):'—')+'</div><div class="cap">Свободные минус оставшиеся платежи</div></div></div><h2>Регулярные платежи</h2>';
+  h+='<div class="kpi"><div class="lbl">Остаток после платежей</div><div class="kpi-sum '+(R.free-total<0?'neg':'')+'">'+(R.active?mny(R.free-total):'—')+'</div><div class="cap">Свободные минус оставшиеся платежи</div></div></div><h2 class="flex">Регулярные платежи<button type="button" class="btn soft" style="margin-left:auto" onclick="openPaymentReview()">Проверить оплаты</button></h2>';
   h+=rows.length?'<table class="payment-summary"><tr><th>Платёж</th><th class="r">Сумма</th><th class="r">Оплачено</th></tr>'+rows.map(p=>'<tr class="'+(p.paid?'payment-paid':'')+'"><td><span class="dot '+(p.paid?'off':'on')+'"></span>'+esc(p.name||'—')+(p.carry?' <span class="small-note">с переносом</span>':'')+'</td><td class="r">'+mny(p.amount)+'</td><td class="r">'+paidSwitch(p)+'</td></tr>').join('')+'</table>':'<p class="small-note">Нет платежей для учёта в этом месяце.</p>';
   els('monthlySummary').innerHTML=h;
 }
