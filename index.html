@@ -372,6 +372,13 @@ tr.hl:hover td{background:var(--hl)}
 #goalTable .goal-total-need{border-radius:0 14px 14px 0}
 #goalTable .goal-totals-row:hover td{background:transparent}
 #goalTable .goal-totals-row:hover .goal-total-cell{background:var(--panel)}
+
+/* Long descriptions stay compact until they need more room. */
+textarea.inp.auto-text{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:38px;height:38px;max-height:78px;line-height:20px;padding:8px 12px;resize:none;overflow-y:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit}
+#earnTable td,#extraTable td{vertical-align:top}
+#earnTable table,#extraTable table{table-layout:fixed;width:100%}
+#earnTable th:first-child{width:32%}
+#extraTable th:nth-child(3){width:42%}
 </style>
 </head>
 <body>
@@ -405,7 +412,7 @@ tr.hl:hover td{background:var(--hl)}
       <div class="card" id="blockDebt">
         <h2>Расчет долга — заработок</h2>
         <div class="flex" style="margin-bottom:10px">
-          <div class="field grow"><input class="inp" id="newEarnName" placeholder="что за заработок" onkeydown="if(event.key==='Enter')earnAdd()"></div>
+          <div class="field grow"><textarea class="inp auto-text" rows="1" id="newEarnName" aria-label="Что за заработок" placeholder="что за заработок" oninput="growTextField(this)" onkeydown="multilineKey(event,this,true)"></textarea></div>
           <div class="field"><input class="inp num md" id="newEarnAmount" placeholder="сумма, ₽" inputmode="decimal" onkeydown="if(event.key==='Enter')earnAdd()"></div>
           <button class="btn" onclick="earnAdd()">+ Добавить заработок</button>
         </div>
@@ -722,6 +729,7 @@ els('nav').addEventListener('click', e => {
   if (btn) switchSec(btn.dataset.sec);
 });
 function switchSec(name){
+  requestAnimationFrame(resizeTextFields);
   if (name === 'settings') bindUpdateStatus();
   document.querySelectorAll('.tabs button, .nav button').forEach(b => b.classList.toggle('active', b.dataset.sec === name));
   document.querySelectorAll('main section.sec').forEach(s => s.classList.toggle('active', s.id === 'sec-' + name));
@@ -729,7 +737,26 @@ function switchSec(name){
 }
 
 /* ================= РЕНДЕР ================= */
-function renderAll(){ renderHome(); renderMoney(); renderSettings(); }
+function growTextField(field){
+  // Hidden tabs have no measurable content height; resize them on navigation.
+  if (!field.getClientRects().length) return;
+  field.style.height='auto';
+  const css=getComputedStyle(field);
+  const border=parseFloat(css.borderTopWidth)+parseFloat(css.borderBottomWidth);
+  const maxHeight=3*parseFloat(css.lineHeight)+parseFloat(css.paddingTop)+parseFloat(css.paddingBottom)+border;
+  const height=Math.max(38,Math.min(maxHeight,field.scrollHeight+border));
+  field.style.height=height+'px';
+  field.style.overflowY=field.scrollHeight+border>maxHeight?'auto':'hidden';
+}
+function resizeTextFields(){document.querySelectorAll('textarea.auto-text').forEach(growTextField);}
+function multilineKey(event,field,addNew=false){
+  if(event.key==='Enter'&&event.ctrlKey&&!event.isComposing){
+    event.preventDefault();
+    if(addNew)earnAdd();else field.blur();
+  }
+}
+window.addEventListener('resize',resizeTextFields);
+function renderAll(){ renderHome(); renderMoney(); renderSettings(); resizeTextFields(); }
 function catLabel(k){ return (FinEngine.CATS[k] || {}).label || k; }
 
 /* ---------- Главная: авторасчёт ---------- */
@@ -847,7 +874,7 @@ function renderEarnings(){
   r.earnings.forEach((e, i) => {
     const isActive = (!e.split && i === r.activeIndex);
     h += '<tr' + (isActive ? ' class="hl"' : '') + '>'
-      + '<td><input class="inp" value="' + esc(e.payment) + '" placeholder="что за заработок" onchange="earnEdit(' + i + ',\'payment\',this.value)"></td>'
+      + '<td><textarea class="inp auto-text" rows="1" aria-label="Описание заработка" placeholder="что за заработок" oninput="growTextField(this)" onkeydown="multilineKey(event,this)" onchange="earnEdit(' + i + ',\'payment\',this.value)">' + esc(e.payment) + '</textarea></td>'
       + '<td class="r"><b>' + (e.amount == null || e.amount === '' ? '—' : mny(e.amount)) + '</b></td>'
       + '<td class="r">' + mny(e.debtPart) + '</td>'
       + '<td>' + dateButton('earn', i, e.date) + '</td>'
@@ -856,6 +883,7 @@ function renderEarnings(){
   });
   h += '</table>';
   els('earnTable').innerHTML = h;
+  resizeTextFields();
 }
 
 function earnAdd(){
@@ -1105,11 +1133,12 @@ function renderExtras(){
     e += '<tr>'
       + '<td>' + dateButton('extra', i, p.date) + '</td>'
       + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (p.amount == null ? '' : p.amount) + '" inputmode="decimal" onchange="extraEdit(' + i + ',\'amount\',this.value)"></td>'
-      + '<td><input class="inp" value="' + esc(p.note) + '" onchange="extraEdit(' + i + ',\'note\',this.value)"></td>'
+      + '<td><textarea class="inp auto-text" rows="1" aria-label="Заметка к операции" oninput="growTextField(this)" onkeydown="multilineKey(event,this)" onchange="extraEdit(' + i + ',\'note\',this.value)">' + esc(p.note) + '</textarea></td>'
       + '<td style="text-align:right"><button class="btn x" onclick="extraDel(' + i + ')">✕</button></td></tr>';
   });
   e += '</table>';
   els('extraTable').innerHTML = e;
+  resizeTextFields();
 }
 
 /* ---------- Цели ---------- */
