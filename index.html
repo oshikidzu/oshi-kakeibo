@@ -306,8 +306,6 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .tabs button svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 tr:hover td{background:var(--hover)}
 tr.hl:hover td{background:var(--hl)}
-/* 10 px отступ ячейки + рамка и 12 px отступа поля суммы. */
-#autoTable .transaction-text{padding-left:23px}
 #settingsTable td:last-child,#settingsTable th:last-child{text-align:right}
 #settingsTable .switch,#mainBlocksTable .switch{display:inline-block;vertical-align:middle}
 .set-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:40px}
@@ -327,7 +325,8 @@ tr.hl:hover td{background:var(--hl)}
 .top,.tabbar{position:relative;top:auto}
 #autoTable table{table-layout:fixed;width:100%}
 #autoTable th,#autoTable td{padding-left:10px;padding-right:10px}
-#autoTable .transaction-text{padding-left:10px}
+/* Align preset amounts/header with custom input text: cell 10 + border 1 + input 12. */
+#autoTable .transaction-text{padding-left:23px}
 #autoTable .inp{max-width:100%}
 .period-pick svg{flex:none;color:var(--muted)}
 .category-name{display:inline-block;width:calc(100% - 24px);border-color:transparent;background:transparent;padding:6px}
