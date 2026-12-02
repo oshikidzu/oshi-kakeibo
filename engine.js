@@ -76,10 +76,11 @@
     debt:       { pct: 0.25, limit: 15000, max: null  }, // B5/C5/D5
     unforeseen: { pct: 0.10 },                            // F2/G2 — непредвиденные
     names: { tax:'Налог', pharma:'Фарма', care:'Уход/косметика', debt:'Долг', unforeseen:'Непредвиденные' },
-    enabled: { tax: true, pharma: true, care: true, debt: true },
+    enabled: { tax: true, pharma: true, care: true, debt: true, unforeseen: true },
     mainBlocks: { debt: true, kopilki: false },
-    fees: { feePct: 0.035, feeMin: 40, roundStep: 100, enabled: true },  // B2 — комиссия, шаг округления
-    accent: '#b1a2c3',
+    fees: { feePct: 0.035, feeMin: 40, roundStep: 100, enabled: true, cardNoFee: false },  // B2 — комиссия, шаг округления
+    accent: '#2f6f6d',
+    theme: 'light',
     // Список сумм в автоматическом расчёте (можно менять в настройках)
     sumPresets: [1000, 2000, 3000, 4000, 5000, 6000, 8000, 10000, 25000],
     // «Нужно заработать» в целях
@@ -95,11 +96,11 @@
         { label: '10 из 10', color: '#f09999' }
       ]
     },
-    payments: [ { name: 'Яндекс подписка', amount: 450, period: 'Ежемесячно', include: true } ], // A19:D25
+    payments: [ { name: 'Пример: подписка', amount: 300, period: 'Ежемесячно', include: true } ], // A19:D25
     goals: [ // A8:D11
-      { tags: ['Важное'],          tag: 'Важное',          priority: '8 из 10',  title: 'телефон мужу',       cost: 20000 },
-      { tags: ['Важное'],          tag: 'Важное',          priority: '6 из 10',  title: 'обновить пк мужу',   cost: 100000 },
-      { tags: ['Для работы'],      tag: 'Для работы',      priority: '4 из 10',  title: 'айфон для трекинга', cost: 15000 }
+      { tags: ['Важное'],          tag: 'Важное',          priority: '8 из 10',  title: 'Пример: новый телефон',       cost: 18000 },
+      { tags: ['Важное'],          tag: 'Важное',          priority: '6 из 10',  title: 'Пример: обновить компьютер',   cost: 65000 },
+      { tags: ['Для работы'],      tag: 'Для работы',      priority: '4 из 10',  title: 'Пример: рабочее оборудование', cost: 12000 }
     ]
   };
 
@@ -119,24 +120,22 @@
     debt:   { key: 'debt',   label: 'Долг',           col: 'F' }
   };
 
-  /* ================= Данные по умолчанию (перенос из таблицы) ================= */
+  /* ================= Примеры данных для первого запуска ================= */
 
   function seedEarnings() {
     return [
-      { payment: 'Полный концепт Пчела',      amount: 6000, date: '2026-06-13', split: true,  applied: null },
-      { payment: 'Модель Владислав 2 платеж', amount: 4000, date: '2026-06-16', split: true,  applied: null },
-      { payment: 'Фон Владислав',             amount: 6000, date: '2026-06-16', split: true,  applied: null },
-      { payment: 'Концепт Венера',            amount: 2000, date: '2026-10-05', split: true,  applied: null }
+      { payment: 'Пример: выполненный заказ', amount: 3500, date: '2025-04-01', split: true, applied: null },
+      { payment: 'Пример: новый заказ', amount: 12000, date: '2025-04-05', split: false, applied: null }
     ];
   }
 
   var DEFAULT_DATA = {
-    customSum: 15500,       // A11 — кастомная сумма
+    customSum: 12000,       // A11 — кастомная сумма
     moneyOnAccount: null,   // B18 «Денег на счету» (в таблице пусто)
     earnings: null,         // → seedEarnings()
     extraPayments: [        // A27:B29
-      { date: '2026-07-11', amount: 510,   note: '' },
-      { date: '2026-11-20', amount: -5000, note: '− 5000 маме' }
+      { date: '2025-04-02', amount: 650, note: 'Пример: дополнительное поступление' },
+      { date: '2025-04-03', amount: -1200, note: 'Пример: дополнительный расход' }
     ],
     accumulators: { tax: 0, pharma: 0, care: 0, debt: 0 } // B19:B22 — копилки
   };
@@ -164,7 +163,9 @@
       base.fees.feeMin = typeof s.fees.feeMin === 'number' ? s.fees.feeMin : base.fees.feeMin;
       base.fees.roundStep = typeof s.fees.roundStep === 'number' && s.fees.roundStep > 0 ? s.fees.roundStep : base.fees.roundStep;
       if (typeof s.fees.enabled === 'boolean') base.fees.enabled = s.fees.enabled;
+      if (typeof s.fees.cardNoFee === 'boolean') base.fees.cardNoFee = s.fees.cardNoFee;
     }
+    if (s.theme === 'dark' || s.theme === 'light') base.theme = s.theme;
     if (typeof s.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(s.accent)) base.accent = s.accent;
     if (Array.isArray(s.sumPresets) && s.sumPresets.length) {
       base.sumPresets = s.sumPresets.map(toNum).filter(function (x) { return x > 0; });
@@ -221,7 +222,7 @@
       care: toNum(acc.care), debt: toNum(acc.debt)
     };
     if (base.earnings === null) {
-      // первичный перенос из таблицы выполняется в compute()
+      // примеры для первого запуска создаются в compute()
     } else {
       base.earnings = base.earnings.map(function (e) {
         return {
@@ -268,16 +269,20 @@
    * Расчёт одной строки автоматической таблицы (A2..A11).
    * d — данные (нужны accumulators), s — настройки, A — сумма транзакции.
    */
+  function unforeseenAmount(a, s) {
+    return s.enabled && s.enabled.unforeseen === false ? 0 : ceiling(a * s.unforeseen.pct, s.fees.roundStep);
+  }
+
   function calcRow(d, s, A) {
     if (A === '' || A === null || A === undefined) return null;
     var a = num(A);
     if (a === null) return null;
 
     // B: сумма поступления = A − MAX(40, ROUND(A × 3,5%, 2))
-    // комиссия считается всегда; галочка в интерфейсе только скрывает столбец
-    var fee = Math.max(s.fees.feeMin, Math.round(a * s.fees.feePct));   // комиссия в целых рублях
+    // Без комиссии при получении на карту; обычный переключатель только скрывает столбец.
+    var fee = s.fees.cardNoFee ? 0 : Math.max(s.fees.feeMin, Math.round(a * s.fees.feePct));   // комиссия в целых рублях
     var b = Math.round(a) - fee;   // поступление — целые рубли, без копеек
-    if (b === 0) return { a: a, b: 0, fee: fee, tax: 0, pharma: 0, care: 0, debt: 0, free: 0, applied: { tax: 0, pharma: 0, care: 0, debt: 0 } };
+    if (b === 0) return { a: a, b: 0, fee: fee, tax: 0, pharma: 0, care: 0, debt: 0, unforeseen: unforeseenAmount(a, s), free: -unforeseenAmount(a, s), applied: { tax: 0, pharma: 0, care: 0, debt: 0 } };
 
     var acc = d.accumulators || { tax: 0, pharma: 0, care: 0, debt: 0 };
 
@@ -302,11 +307,11 @@
     var debt = savePart(a, 'debt', s, acc.debt);
 
     // G: свободные финансы
-    var free = b - tax - pharma - care - debt;
+    var free = b - tax - pharma - care - debt - unforeseenAmount(a, s);
 
     return {
       a: a, b: b, fee: fee,
-      tax: tax, pharma: pharma, care: care, debt: debt, free: free,
+      tax: tax, pharma: pharma, care: care, debt: debt, unforeseen: unforeseenAmount(a, s), free: free,
       careBlocked: careBlocked,
       careBlockedBy: 'pharma',
       applied: { tax: tax, pharma: pharma, care: care, debt: debt }
@@ -357,7 +362,7 @@
     var s = normalizeSettings(settingsIn);
     var d = normalizeData(dataIn);
     if (d.earnings === null) {
-      // Первый запуск: переносим данные из таблицы и зачисляем
+      // Первый запуск: добавляем примеры и зачисляем
       // уже отмеченные заработки в копилки.
       d.earnings = seedEarnings();
       d.accumulators = { tax: 0, pharma: 0, care: 0, debt: 0 };
@@ -400,10 +405,10 @@
       if (!actRow) actRow = calcRow(d, s, active.amount);
       // «Отложено» считается от СУММЫ ТРАНЗАКЦИИ (первый столбец), как и все проценты
       var baseForDeferred = toNum(active.amount);
-      deferred = ceiling(baseForDeferred * s.unforeseen.pct, s.fees.roundStep) + sumPayments(s, 'incl');
-      free = actRow ? actRow.free - deferred : 0;
-      deferredFormula = money(baseForDeferred) + ' × ' + pct(s.unforeseen.pct) + ' + ' + money(sumPayments(s, 'incl'));
-      freeFormula = 'свободные из расчёта ' + money(actRow ? actRow.free : 0) + ' − отложенные ' + money(deferred);
+      deferred = unforeseenAmount(baseForDeferred, s) + sumPayments(s, 'incl');
+      free = actRow ? actRow.free - sumPayments(s, 'incl') : 0;
+      deferredFormula = money(baseForDeferred) + ' × ' + pct(s.enabled.unforeseen === false ? 0 : s.unforeseen.pct) + ' + ' + money(sumPayments(s, 'incl'));
+      freeFormula = 'свободные из расчёта (уже за вычетом непредвиденных) ' + money(actRow ? actRow.free : 0) + ' − учитываемые платежи ' + money(sumPayments(s, 'incl'));
     }
 
     // Блок «Расчет долга»
@@ -529,8 +534,8 @@
     var r = calcRow(d, s, ref);
     if (!r) return 0;
     // и отложенные, и база доли — от СУММЫ ТРАНЗАКЦИИ (первый столбец)
-    var deferred = ceiling(r.a * s.unforeseen.pct, s.fees.roundStep) + sumPayments(s, 'incl');
-    return Math.max(0, r.a > 0 ? Math.round((r.free - deferred) / r.a * 1000) / 10 : 0);
+    var payments = sumPayments(s, 'incl');
+    return Math.max(0, r.a > 0 ? Math.round((r.free - payments) / r.a * 1000) / 10 : 0);
   }
 
   /**
@@ -545,8 +550,8 @@
       var mid = Math.round((lo + hi) / 2);
       var r = calcRow(d, s, mid);
       if (!r) { lo = mid; continue; }
-      var deferred = ceiling(r.a * s.unforeseen.pct, s.fees.roundStep) + sumPayments(s, 'incl');
-      if (r.free - deferred >= cost) hi = mid; else lo = mid;
+      var payments = sumPayments(s, 'incl');
+      if (r.free - payments >= cost) hi = mid; else lo = mid;
     }
     return ceiling(hi, s.fees.roundStep);
   }
