@@ -1,6 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('finApi', {
+  onHistoryShortcut: (cb) => {
+    if (typeof cb === 'function') ipcRenderer.on('history-shortcut', (_event, action) => cb(action));
+  },
+  textHistory: (action) => { if (action === 'undo' || action === 'redo') ipcRenderer.send('fin:text-history', action); },
   version: () => ipcRenderer.invoke('fin:version'),
   load: () => ipcRenderer.invoke('fin:load'),
   save: (payload) => ipcRenderer.invoke('fin:save', payload),

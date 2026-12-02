@@ -157,6 +157,7 @@
     ['tax', 'pharma', 'care', 'debt'].forEach(function (k) {
       base[k] = normalizeCategory(s[k], DEFAULT_SETTINGS[k]);
     });
+    base.tax.limit = null; base.tax.max = null;
     base.unforeseen = { pct: (s.unforeseen && typeof s.unforeseen.pct === 'number') ? s.unforeseen.pct : DEFAULT_SETTINGS.unforeseen.pct };
     if (s.fees) {
       base.fees.feePct = typeof s.fees.feePct === 'number' ? s.fees.feePct : base.fees.feePct;
@@ -185,6 +186,7 @@
     if (s.enabled) Object.keys(base.enabled).forEach(function (k) {
       if (typeof s.enabled[k] === 'boolean') base.enabled[k] = s.enabled[k];
     });
+    base.enabled.tax = true; // Налог — обязательная категория.
     if (s.mainBlocks) {
       Object.keys(s.mainBlocks).forEach(function (k) {
         if (typeof s.mainBlocks[k] === 'boolean') base.mainBlocks[k] = s.mainBlocks[k];
@@ -196,7 +198,7 @@
       }
     }
     if (Array.isArray(s.payments)) base.payments = s.payments.map(function (p) {
-      return { name: p.name || '', amount: toNum(p.amount), period: p.period || '', include: p.include !== false };
+      return { id: p.id || '', startMonth: p.startMonth || '', name: p.name || '', amount: toNum(p.amount), period: p.period || '', include: p.include !== false };
     });
     if (Array.isArray(s.goals)) base.goals = s.goals.map(function (g) {
       var tags = [];
@@ -210,6 +212,7 @@
   function normalizeData(d) {
     d = d || {};
     var base = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    if (d.paymentBook && typeof d.paymentBook === 'object') base.paymentBook = JSON.parse(JSON.stringify(d.paymentBook));
     base.earnings = Array.isArray(d.earnings) ? d.earnings : null;
     if (typeof d.customSum !== 'undefined') base.customSum = d.customSum === null ? null : toNum(d.customSum);
     if (typeof d.moneyOnAccount !== 'undefined') base.moneyOnAccount = num(d.moneyOnAccount);
@@ -403,12 +406,10 @@
       var actRow = null;
       for (var k = 0; k < rows.length; k++) if (rows[k] && rows[k].a === active.amount) { actRow = rows[k]; break; }
       if (!actRow) actRow = calcRow(d, s, active.amount);
-      // «Отложено» считается от СУММЫ ТРАНЗАКЦИИ (первый столбец), как и все проценты
-      var baseForDeferred = toNum(active.amount);
-      deferred = unforeseenAmount(baseForDeferred, s) + sumPayments(s, 'incl');
-      free = actRow ? actRow.free - sumPayments(s, 'incl') : 0;
-      deferredFormula = money(baseForDeferred) + ' × ' + pct(s.enabled.unforeseen === false ? 0 : s.unforeseen.pct) + ' + ' + money(sumPayments(s, 'incl'));
-      freeFormula = 'свободные из расчёта (уже за вычетом непредвиденных) ' + money(actRow ? actRow.free : 0) + ' − учитываемые платежи ' + money(sumPayments(s, 'incl'));
+      deferred = actRow ? actRow.tax + actRow.pharma + actRow.care + actRow.debt + actRow.unforeseen : 0;
+      free = actRow ? actRow.free : 0;
+      deferredFormula = 'Сумма отложений по категориям';
+      freeFormula = 'Поступление минус отложения, до платежей';
     }
 
     // Блок «Расчет долга»
