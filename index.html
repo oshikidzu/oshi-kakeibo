@@ -888,7 +888,14 @@ function drawCalendar(){
 }
 function calendarMove(delta){ const d=new Date(calendarState.year,calendarState.month+delta,1);calendarState.year=d.getFullYear();calendarState.month=d.getMonth();drawCalendar(); }
 function calendarChoose(date){ const st=calendarState; if (!st) return; els('calendarPop').classList.remove('open');calendarState=null; if(st.type==='earn') earnEdit(st.i,'date',date);else extraEdit(st.i,'date',date); }
-document.addEventListener('click', e=>{const pop=els('calendarPop');if(pop.classList.contains('open')&&!pop.contains(e.target)&&!e.target.closest('.date-button')){pop.classList.remove('open');calendarState=null;}});
+document.addEventListener('click', e => {
+  const pop = els('calendarPop');
+  // При смене месяца кнопка удаляется при перерисовке, но клик начался внутри календаря.
+  if (pop.classList.contains('open') && !e.composedPath().includes(pop) && !e.target.closest('.date-button')) {
+    pop.classList.remove('open');
+    calendarState = null;
+  }
+});
 document.addEventListener('keydown', e=>{if(e.key==='Escape'){els('calendarPop').classList.remove('open');calendarState=null;}});
 
 /* ---------- Главная: реальные счета ---------- */
