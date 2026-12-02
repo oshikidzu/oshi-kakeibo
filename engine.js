@@ -186,6 +186,7 @@
     if (s.enabled) Object.keys(base.enabled).forEach(function (k) {
       if (typeof s.enabled[k] === 'boolean') base.enabled[k] = s.enabled[k];
     });
+    base.enabled.tax = true; // Налог — обязательная категория.
     if (s.mainBlocks) {
       Object.keys(s.mainBlocks).forEach(function (k) {
         if (typeof s.mainBlocks[k] === 'boolean') base.mainBlocks[k] = s.mainBlocks[k];
