@@ -1,40 +1,26 @@
 /*
- * engine.js — «мозг» приложения «Финансы».
- * Портирует 1:1 формулы Google-таблицы:
- *   лист «Главная таблица» (строки 2–11, блок A14:H24, B23/B24)
- *   лист «Настройки» (A1:D5, F2:G3, A8:D11, A19:D25)
+ * engine.js — расчётная модель «Финансов».
  *
- * Ключевая идея таблицы: у каждой категории есть ПРОЦЕНТ, ЛИМИТ НАКОПЛЕНИЯ
- * (копилка) и МАКСИМУМ ЗА ТРАНЗАКЦИЮ. С каждой суммы откладывается
- * минимум из «процент от суммы», «максимум за транзакцию» и
- * «сколько осталось до заполнения копилки». Остальное — свободные финансы.
- *
- * Округления как в Google Sheets: CEILING(x, 100) — вверх до 100 ₽,
- * ROUND(x, 2) — обычное округление до копеек.
- *
- * Работает и в браузере (window.FinEngine), и в Node (module.exports).
+ * Категории копилок хранятся не только как фиксированные поля: налог, фарма,
+ * уход, долг и непредвиденные расходы — это начальный набор, а пользователь
+ * может добавлять свои категории. Ключи категорий сохраняются в данных, поэтому
+ * переименование не меняет историю покупок и связанные погашения.
  */
 (function (root) {
   'use strict';
 
-  /* ================= Округления как в Google Sheets ================= */
+  /* ================= Числа и валюта ================= */
 
   function round2(x) {
     var sign = x < 0 ? -1 : 1;
     return sign * (Math.round(Math.abs(x) * 100 + 1e-9) / 100);
   }
-
   function sign(x) { return x < 0 ? -1 : (x > 0 ? 1 : 0); }
-
   function ceiling(x, significance) {
     if (!significance) return x;
     var q = Math.abs(x) / significance;
     return sign(x) * Math.ceil(q - 1e-9) * significance;
   }
-
-  /* ================= Числа и валюта ================= */
-
-  /** "15 500 ₽" / "15500,5" / "1.234,5" → число (или null) */
   function num(v) {
     if (v === null || v === undefined) return null;
     if (typeof v === 'number') return isFinite(v) ? v : null;
@@ -47,10 +33,7 @@
     var n = Number(s);
     return isFinite(n) ? n : null;
   }
-
   function toNum(v) { var n = num(v); return n === null ? 0 : n; }
-
-  /** 14957.5 → "14 957,50 ₽" */
   function money(n) {
     if (n === null || n === undefined || !isFinite(n)) return '—';
     var neg = n < 0;
@@ -59,68 +42,68 @@
     var res = int + (parts[1] !== '00' ? ',' + parts[1] : '');
     return (neg ? '\u2212' : '') + res + '\u00a0₽';
   }
-
-  /** 0.05 → "5%", 0.055 → "5,5%" */
   function pct(v) {
     var p = Math.round(v * 1000) / 10;
     return String(p).replace('.', ',') + '%';
   }
 
-  /* ================= Устройство настроек ================= */
+  /* ================= Категории и настройки ================= */
 
-  // {pct: доля, limit: лимит копилки, max: максимум за транзакцию}
+  var BASE_CATEGORY_KEYS = ['tax', 'pharma', 'care', 'debt', 'unforeseen'];
+  var PROTECTED_CATEGORY_KEYS = ['tax', 'debt', 'unforeseen'];
   var DEFAULT_SETTINGS = {
-    tax:        { pct: 0.05, limit: null,  max: null  }, // Настройки B2/C2/D2
-    pharma:     { pct: 0.10, limit: 1500,  max: 500   }, // B3/C3/D3
-    care:       { pct: 0.10, limit: 2500,  max: 1000  }, // B4/C4/D4
-    debt:       { pct: 0.25, limit: 15000, max: null  }, // B5/C5/D5
-    unforeseen: { pct: 0.10 },                            // F2/G2 — непредвиденные
-    names: { tax:'Налог', pharma:'Фарма', care:'Уход/косметика', debt:'Долг', unforeseen:'Непредвиденные' },
+    tax:        { pct: 0.05, limit: null, max: null, dependsOn: null, dependencyEnabled: false },
+    pharma:     { pct: 0.10, limit: 1500, max: 500, dependsOn: null, dependencyEnabled: false },
+    care:       { pct: 0.10, limit: 2500, max: 1000, dependsOn: 'pharma', dependencyEnabled: true },
+    debt:       { pct: 0.25, limit: null, max: null, dependsOn: null, dependencyEnabled: false },
+    unforeseen: { pct: 0.10, limit: null, max: null, dependsOn: null, dependencyEnabled: false },
+    piggyBanks: BASE_CATEGORY_KEYS.slice(),
+    customCategories: [],
+    names: {
+      tax: 'Налог', pharma: 'Фарма', care: 'Уход/косметика', debt: 'Долг',
+      unforeseen: 'Непредвиденные расходы'
+    },
     enabled: { tax: true, pharma: true, care: true, debt: true, unforeseen: true },
-    mainBlocks: { debt: true, kopilki: false },
-    fees: { feePct: 0.035, feeMin: 40, roundStep: 100, enabled: true, cardNoFee: false },  // B2 — комиссия, шаг округления
+    mainBlocks: { debt: true, kopilki: false, kopilkiTarget: [] },
+    fees: { feePct: 0.035, feeMin: 40, roundStep: 100, enabled: true, cardNoFee: false },
     accent: '#2f6f6d',
     theme: 'light',
-    // Список сумм в автоматическом расчёте (можно менять в настройках)
     sumPresets: [1000, 2000, 3000, 4000, 5000, 6000, 8000, 10000, 25000],
-    // «Нужно заработать» в целях
     goalsConfig: {
-      autoCalc: true,     // считать автоматически по текущим настройкам
-      pct: 30,            // ручной процент от заработка на цели (если авто выключено)
+      autoCalc: true,
+      pct: 30,
       tags: ['Важное', 'Хотелки', 'Для работы'],
       levels: [
-        { label: '2 из 10',  color: '#bcd9f2' },
-        { label: '4 из 10',  color: '#a6d99a' },
-        { label: '6 из 10',  color: '#f5d78e' },
-        { label: '8 из 10',  color: '#f5b48e' },
+        { label: '2 из 10', color: '#bcd9f2' },
+        { label: '4 из 10', color: '#a6d99a' },
+        { label: '6 из 10', color: '#f5d78e' },
+        { label: '8 из 10', color: '#f5b48e' },
         { label: '10 из 10', color: '#f09999' }
       ]
     },
-    payments: [ { name: 'Пример: подписка', amount: 300, period: 'Ежемесячно', include: true } ], // A19:D25
-    goals: [ // A8:D11
-      { tags: ['Важное'],          tag: 'Важное',          priority: '8 из 10',  title: 'Пример: новый телефон',       cost: 18000 },
-      { tags: ['Важное'],          tag: 'Важное',          priority: '6 из 10',  title: 'Пример: обновить компьютер',   cost: 65000 },
-      { tags: ['Для работы'],      tag: 'Для работы',      priority: '4 из 10',  title: 'Пример: рабочее оборудование', cost: 12000 }
+    payments: [{ name: 'Пример: подписка', amount: 300, period: 'Ежемесячно', include: true }],
+    goals: [
+      { tags: ['Важное'], tag: 'Важное', priority: '8 из 10', title: 'Пример: новый телефон', cost: 18000 },
+      { tags: ['Важное'], tag: 'Важное', priority: '6 из 10', title: 'Пример: обновить компьютер', cost: 65000 },
+      { tags: ['Для работы'], tag: 'Для работы', priority: '4 из 10', title: 'Пример: рабочее оборудование', cost: 12000 }
     ]
   };
 
-  // Поля процентов/лимитов, которые пользователь меняет в «Настройках»
+  // these exports remain useful to older integrations; the UI uses categoryKeys.
   var SETTING_FIELDS = [
-    { cat: 'tax',        label: 'Налог',                pct: true, limit: true, max: true },
-    { cat: 'pharma',     label: 'Фарма',                pct: true, limit: true, max: true },
-    { cat: 'care',       label: 'Уход/косметика',       pct: true, limit: true, max: true },
-    { cat: 'debt',       label: 'Долг',                 pct: true, limit: true, max: true },
-    { cat: 'unforeseen', label: 'Непредвиденные',       pct: true, limit: false, max: false }
+    { cat: 'tax', label: 'Налог', pct: true, limit: false, max: false },
+    { cat: 'pharma', label: 'Фарма', pct: true, limit: true, max: true },
+    { cat: 'care', label: 'Уход/косметика', pct: true, limit: true, max: true },
+    { cat: 'debt', label: 'Долг', pct: true, limit: false, max: true },
+    { cat: 'unforeseen', label: 'Непредвиденные расходы', pct: true, limit: false, max: false }
   ];
-
   var CATS = {
-    tax:    { key: 'tax',    label: 'Налог',          col: 'C' },
-    pharma: { key: 'pharma', label: 'Фарма',          col: 'D' },
-    care:   { key: 'care',   label: 'Уход/косметика', col: 'E' },
-    debt:   { key: 'debt',   label: 'Долг',           col: 'F' }
+    tax: { key: 'tax', label: 'Налог', col: 'C' },
+    pharma: { key: 'pharma', label: 'Фарма', col: 'D' },
+    care: { key: 'care', label: 'Уход/косметика', col: 'E' },
+    debt: { key: 'debt', label: 'Долг', col: 'F' },
+    unforeseen: { key: 'unforeseen', label: 'Непредвиденные расходы', col: 'G' }
   };
-
-  /* ================= Примеры данных для первого запуска ================= */
 
   function seedEarnings() {
     return [
@@ -130,35 +113,112 @@
   }
 
   var DEFAULT_DATA = {
-    customSum: 12000,       // A11 — кастомная сумма
-    moneyOnAccount: null,   // B18 «Денег на счету» (в таблице пусто)
-    earnings: null,         // → seedEarnings()
-    extraPayments: [        // A27:B29
+    customSum: 12000,
+    moneyOnAccount: null,
+    earnings: null,
+    // Старые разовые операции переносятся в историю при первой нормализации.
+    extraPayments: [
       { date: '2025-04-02', amount: 650, note: 'Пример: дополнительное поступление' },
       { date: '2025-04-03', amount: -1200, note: 'Пример: дополнительный расход' }
     ],
-    accumulators: { tax: 0, pharma: 0, care: 0, debt: 0 } // B19:B22 — копилки
+    accumulators: { tax: 0, pharma: 0, care: 0, debt: 0, unforeseen: 0 },
+    goalPurchases: [],
+    debts: [],
+    debtRepayments: []
   };
-
-  /* ================= Нормализация ================= */
 
   function normalizeCategory(c, def) {
     c = c || {};
+    def = def || {};
+    var dependsOn = def.dependsOn || null;
+    if ('dependsOn' in c) dependsOn = c.dependsOn ? String(c.dependsOn) : null;
+    else if (typeof c.dependency === 'string' && c.dependency) dependsOn = c.dependency;
     return {
-      pct: typeof c.pct === 'number' ? c.pct : def.pct,
-      limit: ('limit' in c) ? (c.limit === null || c.limit === '' ? null : toNum(c.limit)) : def.limit,
-      max: ('max' in c) ? (c.max === null || c.max === '' ? null : toNum(c.max)) : def.max
+      pct: typeof c.pct === 'number' && isFinite(c.pct) ? c.pct : (typeof def.pct === 'number' ? def.pct : 0),
+      limit: ('limit' in c) ? (c.limit === null || c.limit === '' ? null : toNum(c.limit)) : (def.limit === undefined ? null : def.limit),
+      max: ('max' in c) ? (c.max === null || c.max === '' ? null : toNum(c.max)) : (def.max === undefined ? null : def.max),
+      dependsOn: dependsOn,
+      dependencyEnabled: typeof c.dependencyEnabled === 'boolean' ? c.dependencyEnabled : (dependsOn ? true : def.dependencyEnabled !== false)
     };
+  }
+
+  function validCategoryKey(k) {
+    var reserved = { fees:true, names:true, enabled:true, piggyBanks:true, customCategories:true, categoryOrder:true,
+      mainBlocks:true, goals:true, goalsConfig:true, payments:true, sumPresets:true, theme:true, accent:true,
+      __proto__:true, constructor:true, prototype:true };
+    return typeof k === 'string' && /^[a-zA-Z0-9_-]+$/.test(k) && !reserved[k];
+  }
+  function uniqueCategoryKeys(keys) {
+    var seen = {};
+    return (keys || []).filter(function (k) {
+      if (!validCategoryKey(k) || seen[k]) return false;
+      seen[k] = true;
+      return true;
+    });
+  }
+  function categoryKeys(s) {
+    return (s && Array.isArray(s.piggyBanks) ? s.piggyBanks : BASE_CATEGORY_KEYS).slice();
+  }
+  // Единый порядок для главной и настроек. Пользовательские копилки
+  // сохраняют относительный порядок, а не превращаются в фиксированный набор.
+  function orderedCategoryKeys(s) {
+    var keys = categoryKeys(s);
+    var fixed = ['tax', 'unforeseen', 'debt'];
+    var ordered = fixed.filter(function (k) { return keys.indexOf(k) >= 0; });
+    keys.forEach(function (k) { if (ordered.indexOf(k) < 0) ordered.push(k); });
+    return ordered;
   }
 
   function normalizeSettings(s) {
     s = s || {};
     var base = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-    ['tax', 'pharma', 'care', 'debt'].forEach(function (k) {
-      base[k] = normalizeCategory(s[k], DEFAULT_SETTINGS[k]);
+    var keys;
+    if (Array.isArray(s.piggyBanks)) {
+      keys = uniqueCategoryKeys(s.piggyBanks);
+    } else {
+      keys = BASE_CATEGORY_KEYS.slice();
+      if (Array.isArray(s.customCategories)) keys = keys.concat(uniqueCategoryKeys(s.customCategories));
+      // Также читаем старый/импортированный вариант categoryOrder.
+      if (Array.isArray(s.categoryOrder)) keys = keys.concat(uniqueCategoryKeys(s.categoryOrder));
+      keys = uniqueCategoryKeys(keys);
+    }
+    // Эти категории нельзя удалить из интерфейса. Фарма и уход, наоборот,
+    // остаются удаляемыми, если их отсутствует в явном списке piggyBanks.
+    PROTECTED_CATEGORY_KEYS.forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+    base.piggyBanks = keys;
+    base.customCategories = keys.filter(function (k) { return BASE_CATEGORY_KEYS.indexOf(k) < 0; });
+
+    keys.forEach(function (k) {
+      var def = DEFAULT_SETTINGS[k] || { pct: 0, limit: null, max: null, dependsOn: null, dependencyEnabled: false };
+      base[k] = normalizeCategory(s[k], def);
+      if (k === 'tax' || k === 'debt' || k === 'unforeseen') {
+        base[k].limit = null;
+      }
+      if (k === 'tax' || k === 'unforeseen') {
+        base[k].max = null;
+        base[k].dependsOn = null;
+        base[k].dependencyEnabled = false;
+      }
+      var fallbackName = (DEFAULT_SETTINGS.names && DEFAULT_SETTINGS.names[k]) || CATS[k] && CATS[k].label || k;
+      base.names[k] = s.names && typeof s.names[k] === 'string' && s.names[k].trim() ? s.names[k].trim() : fallbackName;
+      base.enabled[k] = s.enabled && typeof s.enabled[k] === 'boolean' ? s.enabled[k] : true;
     });
-    base.tax.limit = null; base.tax.max = null;
-    base.unforeseen = { pct: (s.unforeseen && typeof s.unforeseen.pct === 'number') ? s.unforeseen.pct : DEFAULT_SETTINGS.unforeseen.pct };
+    keys.forEach(function (k) {
+      if (base[k].dependsOn && (base[k].dependsOn === k || keys.indexOf(base[k].dependsOn) < 0
+        || base[k].dependsOn === 'tax' || base[k].dependsOn === 'unforeseen')) {
+        base[k].dependsOn = null;
+        base[k].dependencyEnabled = false;
+      }
+    });
+    // Сохраняем старые поля для совместимости, но они не участвуют в расчёте,
+    // если категория исключена из piggyBanks.
+    BASE_CATEGORY_KEYS.forEach(function (k) {
+      if (!base[k]) base[k] = normalizeCategory(s[k], DEFAULT_SETTINGS[k]);
+      if (!base.names[k]) base.names[k] = DEFAULT_SETTINGS.names[k];
+      if (typeof base.enabled[k] !== 'boolean') base.enabled[k] = true;
+    });
+    base.enabled.tax = true;
+
     if (s.fees) {
       base.fees.feePct = typeof s.fees.feePct === 'number' ? s.fees.feePct : base.fees.feePct;
       base.fees.feeMin = typeof s.fees.feeMin === 'number' ? s.fees.feeMin : base.fees.feeMin;
@@ -168,9 +228,7 @@
     }
     if (s.theme === 'dark' || s.theme === 'light') base.theme = s.theme;
     if (typeof s.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(s.accent)) base.accent = s.accent;
-    if (Array.isArray(s.sumPresets) && s.sumPresets.length) {
-      base.sumPresets = s.sumPresets.map(toNum).filter(function (x) { return x > 0; });
-    }
+    if (Array.isArray(s.sumPresets) && s.sumPresets.length) base.sumPresets = s.sumPresets.map(toNum).filter(function (x) { return x > 0; });
     if (s.goalsConfig) {
       var gc = s.goalsConfig;
       if (typeof gc.autoCalc === 'boolean') base.goalsConfig.autoCalc = gc.autoCalc;
@@ -180,21 +238,16 @@
         return { label: String(l.label || ''), color: /^#[0-9a-fA-F]{6}$/.test(l.color) ? l.color : '#e8b33f' };
       });
     }
-    if (s.names) Object.keys(base.names).forEach(function (k) {
-      if (typeof s.names[k] === 'string' && s.names[k].trim()) base.names[k] = s.names[k].trim();
-    });
-    if (s.enabled) Object.keys(base.enabled).forEach(function (k) {
-      if (typeof s.enabled[k] === 'boolean') base.enabled[k] = s.enabled[k];
-    });
-    base.enabled.tax = true; // Налог — обязательная категория.
     if (s.mainBlocks) {
       Object.keys(s.mainBlocks).forEach(function (k) {
-        if (typeof s.mainBlocks[k] === 'boolean') base.mainBlocks[k] = s.mainBlocks[k];
+        // transactionMode удалён из интерфейса; старое сохранённое значение
+        // больше не должно включать дополнительные колонки.
+        if (k !== 'kopilkiTarget' && k !== 'transactionMode' && typeof s.mainBlocks[k] === 'boolean') base.mainBlocks[k] = s.mainBlocks[k];
       });
       if (Array.isArray(s.mainBlocks.kopilkiTarget)) {
-        base.mainBlocks.kopilkiTarget = s.mainBlocks.kopilkiTarget.filter(function (k) {
-          return ['tax', 'pharma', 'care', 'debt'].indexOf(k) >= 0;
-        });
+        base.mainBlocks.kopilkiTarget = uniqueCategoryKeys(s.mainBlocks.kopilkiTarget).filter(function (k) { return keys.indexOf(k) >= 0; });
+      } else {
+        base.mainBlocks.kopilkiTarget = base.mainBlocks.kopilkiTarget.filter(function (k) { return keys.indexOf(k) >= 0; });
       }
     }
     if (Array.isArray(s.payments)) base.payments = s.payments.map(function (p) {
@@ -209,6 +262,64 @@
     return base;
   }
 
+  function recordId(value, prefix, index, used) {
+    var id = value === null || value === undefined ? '' : String(value);
+    if (!id || used[id]) {
+      id = prefix + '-' + (index + 1);
+      while (used[id]) id += '-x';
+    }
+    used[id] = true;
+    return id;
+  }
+  function normalizeTags(value, legacyTag) {
+    var tags = [];
+    if (Array.isArray(value)) tags = value.map(String);
+    else if (typeof legacyTag === 'string' && legacyTag) tags = legacyTag.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+    return tags;
+  }
+  function normalizeSource(value) {
+    if (value === null || value === undefined || value === '') return null;
+    var key = String(value).replace(/^category:/, '');
+    // «Долг» больше не является источником покупки из копилки.
+    if (key === 'debt' || key === 'Наличные' || key === 'cash') return null;
+    return validCategoryKey(key) ? key : null;
+  }
+  function normalizePurchase(p, i, used, legacyExtra) {
+    p = p || {};
+    var sourceValue = p.sourceCategory !== undefined ? p.sourceCategory : (p.source || p.category);
+    var source = normalizeSource(sourceValue);
+    var method = String(p.paymentMethod || p.payment || p.method || '').trim();
+    // Старые пометки источника — часть истории. Они не становятся новыми
+    // вариантами в форме покупки, но не должны стираться при миграции.
+    // Алиасы сохраняем как «Наличные»/«Накоплено», а долг — отдельно.
+    if (method === 'cash') method = 'Наличные';
+    else if (method === 'saved') method = 'Накоплено';
+    else if (method === 'debt') method = 'Долг';
+    // В старых записях могли использовать note/amount вместо title/cost.
+    var rawAmount = p.cost !== undefined && p.cost !== null ? p.cost : p.amount;
+    var amount = num(rawAmount);
+    if (legacyExtra && amount !== null) amount = Math.abs(amount);
+    var balanceApplied = source ? Math.max(0, toNum(p.balanceApplied == null ? amount : p.balanceApplied)) : 0;
+    // Не вычёркиваем неизвестные поля старых записей: история должна
+    // переживать нормализацию и миграцию без потери данных.
+    var result = Object.assign({}, p);
+    result.id = recordId(p.id, legacyExtra ? 'extra-purchase' : 'purchase', i, used);
+    result.debtId = p.debtId ? String(p.debtId) : null;
+    result.date = p.date || '';
+    result.title = legacyExtra ? (p.note || p.title || '') : (p.title || p.note || p.name || p.description || '');
+    result.tags = legacyExtra ? [] : normalizeTags(p.tags, p.tag);
+    result.priority = legacyExtra ? '' : (p.priority || '');
+    result.cost = amount;
+    result.paymentMethod = legacyExtra ? '' : method;
+    result.sourceCategory = source;
+    result.balanceApplied = balanceApplied;
+    // false у старых разовых операций: их не нужно повторно списывать
+    // с копилки при выборе источника после миграции.
+    result.balanceTracked = legacyExtra ? false : (source ? p.balanceTracked !== false : false);
+    result.legacyExtra = !!legacyExtra || !!p.legacyExtra;
+    return result;
+  }
+
   function normalizeData(d) {
     d = d || {};
     var base = JSON.parse(JSON.stringify(DEFAULT_DATA));
@@ -216,139 +327,251 @@
     base.earnings = Array.isArray(d.earnings) ? d.earnings : null;
     if (typeof d.customSum !== 'undefined') base.customSum = d.customSum === null ? null : toNum(d.customSum);
     if (typeof d.moneyOnAccount !== 'undefined') base.moneyOnAccount = num(d.moneyOnAccount);
-    if (Array.isArray(d.extraPayments)) base.extraPayments = d.extraPayments.map(function (p) {
-      return { date: p.date || '', amount: num(p.amount), note: p.note || '' };
+
+    var purchaseIds = {};
+    var hasGoalPurchases = Array.isArray(d.goalPurchases);
+    // Читаем также старые названия поля истории, если основного поля ещё нет.
+    var legacyPurchases = !hasGoalPurchases && Array.isArray(d.purchaseHistory) ? d.purchaseHistory
+      : (!hasGoalPurchases && Array.isArray(d.purchases) ? d.purchases : null);
+    var existingPurchases = hasGoalPurchases ? d.goalPurchases : (legacyPurchases || []);
+    var hasSavedPurchases = hasGoalPurchases || !!legacyPurchases;
+    base.goalPurchases = existingPurchases.map(function (p, i) {
+      return normalizePurchase(p, i, purchaseIds, false);
     });
+
+    // Миграция «Прочих платежей» не трогает accumulators и не заменяет
+    // существующую историю: перенесённые операции просто добавляются к ней.
+    var hasExtras = Array.isArray(d.extraPayments);
+    var firstRun = !hasExtras && (typeof d.earnings === 'undefined' || d.earnings === null) && !hasSavedPurchases;
+    var extras = hasExtras ? d.extraPayments : (firstRun ? DEFAULT_DATA.extraPayments : []);
+    base.extraPayments = [];
+    var migratedPurchases = (extras || []).map(function (p, i) {
+      p = p || {};
+      return normalizePurchase({
+        id: p.id || '',
+        date: p.date || '',
+        note: p.note || '',
+        cost: p.amount,
+        paymentMethod: '',
+        sourceCategory: null,
+        balanceApplied: 0,
+        balanceTracked: false
+      }, existingPurchases.length + i, purchaseIds, true);
+    });
+    base.goalPurchases = base.goalPurchases.concat(migratedPurchases);
+
+    if (Array.isArray(d.debts)) {
+      var debtIds = {};
+      base.debts = d.debts.map(function (p, i) {
+        return { id: recordId(p.id, 'debt', i, debtIds), date: p.date || '', amount: num(p.amount), note: p.note || '' };
+      });
+    }
+    if (Array.isArray(d.debtRepayments)) {
+      var repaymentIds = {};
+      base.debtRepayments = d.debtRepayments.map(function (p, i) {
+        return {
+          id: recordId(p.id, 'repayment', i, repaymentIds), debtId: p.debtId ? String(p.debtId) : '',
+          date: p.date || '', amount: num(p.amount), kopilkaApplied: Math.max(0, toNum(p.kopilkaApplied)), note: p.note || ''
+        };
+      });
+    }
     var acc = d.accumulators || {};
-    base.accumulators = {
-      tax: toNum(acc.tax), pharma: toNum(acc.pharma),
-      care: toNum(acc.care), debt: toNum(acc.debt)
-    };
+    base.accumulators = {};
+    Object.keys(acc).forEach(function (k) { if (validCategoryKey(k)) base.accumulators[k] = toNum(acc[k]); });
+    ['tax', 'pharma', 'care', 'debt', 'unforeseen'].forEach(function (k) {
+      if (typeof base.accumulators[k] !== 'number') base.accumulators[k] = 0;
+    });
     if (base.earnings === null) {
-      // примеры для первого запуска создаются в compute()
+      // примеры создаются в compute()
     } else {
       base.earnings = base.earnings.map(function (e) {
-        return {
-          payment: e.payment || '',
-          amount: num(e.amount),
-          date: e.date || '',
-          split: !!e.split,
-          applied: e.applied || null
-        };
+        // Неизвестные поля старых записей сохраняются через Object.assign,
+        // но удалённый режим работы больше не использует их.
+        return Object.assign({}, e, {
+          payment: e.payment || '', amount: num(e.amount), date: e.date || '', split: !!e.split, applied: e.applied || null
+        });
       });
     }
     return base;
   }
 
-  /* ================= Расчёт ================= */
+  /* ================= Зависимости и расчёт ================= */
 
   function limitTerm(limit, accVal) {
     if (limit === null || limit === undefined) return Infinity;
     return Math.max(0, limit - toNum(accVal));
   }
-
-  function savePartAny(b, cat, s, accVal) {
-    var c = s[cat];
-    if (!c || c.pct <= 0) return 0;
-    return Math.min(
-      c.max === null ? Infinity : c.max,
-      ceiling(b * c.pct, s.fees.roundStep),
-      limitTerm(c.limit, accVal)
-    );
-  }
-
-  function savePart(b, cat, s, accVal) {
-    var c = s[cat];
-    if (!c || c.pct <= 0) return 0;
-    if (s.enabled && s.enabled[cat] === false) return 0;   // категория выключена в расчёте
-    return Math.min(
-      c.max === null ? Infinity : c.max,
-      ceiling(b * c.pct, s.fees.roundStep),
-      limitTerm(c.limit, accVal)
-    );
+  function debtTotals(d) {
+    d = d || {};
+    var debts = Array.isArray(d.debts) ? d.debts : [];
+    var repayments = Array.isArray(d.debtRepayments) ? d.debtRepayments : [];
+    var usedIds = {};
+    var rows = debts.map(function (debt, index) {
+      var id = recordId(debt.id, 'debt', index, usedIds);
+      var amount = Math.max(0, toNum(debt.amount));
+      var paid = repayments.reduce(function (sum, payment) {
+        if (String(payment.debtId || '') !== id) return sum;
+        return sum + Math.max(0, toNum(payment.amount));
+      }, 0);
+      return { id: id, date: debt.date || '', amount: amount, note: debt.note || '', paid: paid, remaining: Math.max(0, amount - paid) };
+    });
+    return {
+      rows: rows,
+      original: rows.reduce(function (sum, debt) { return sum + debt.amount; }, 0),
+      repaid: rows.reduce(function (sum, debt) { return sum + debt.paid; }, 0),
+      total: rows.reduce(function (sum, debt) { return sum + debt.remaining; }, 0)
+    };
   }
 
   /**
-   * Расчёт одной строки автоматической таблицы (A2..A11).
-   * d — данные (нужны accumulators), s — настройки, A — сумма транзакции.
+   * Зависимая копилка ждёт, пока зависимая категория заполнится. Для долга
+   * заполнение означает отсутствие активного остатка, поэтому новая копилка,
+   * связанная с долгом, не начинает пополняться, пока есть долги.
    */
-  function unforeseenAmount(a, s) {
-    return s.enabled && s.enabled.unforeseen === false ? 0 : ceiling(a * s.unforeseen.pct, s.fees.roundStep);
+  function dependencyBlocked(d, s, k, seen) {
+    // Налог и непредвиденные расходы независимы. У долга может быть своя
+    // зависимость, но отсутствие активного долга обрабатывается categoryBlocked.
+    if (k === 'tax' || k === 'unforeseen') return false;
+    if (!s || !s[k] || categoryKeys(s).indexOf(k) < 0) return false;
+    var c = s[k];
+    if (!c.dependsOn || c.dependencyEnabled === false) return false;
+    var dep = c.dependsOn;
+    if (!dep || dep === k || categoryKeys(s).indexOf(dep) < 0) return false;
+    seen = seen || {};
+    // Циклическая настройка не должна приводить к рекурсии или к
+    // неожиданному автоматическому включению зависимых категорий.
+    if (seen[k]) return true;
+    seen[k] = true;
+    if (dep === 'debt') return debtTotals(d).total > 0;
+    var dc = s[dep];
+    if (!dc) return false;
+    // Сначала проверяем зависимость самой категории-источника. Галочка
+    // enabled не участвует: она меняет только пользовательский расчёт.
+    if (dependencyBlocked(d, s, dep, seen)) return true;
+    var acc = toNum(d.accumulators && d.accumulators[dep]);
+    if (dc.limit !== null && dc.limit !== undefined && dc.limit > 0) return acc < dc.limit;
+    if ((dc.limit === null || dc.limit === undefined) && dc.max !== null && dc.max !== undefined && dc.max > 0) return acc < dc.max;
+    // У категории без лимита нет состояния «заполнена»; зависимость не
+    // должна навсегда блокировать новую копилку.
+    return false;
+  }
+  function categoryBlocked(d, s, k) {
+    if (k === 'tax' || k === 'unforeseen') return false; // Эти категории независимы.
+    if (k === 'debt' && debtTotals(d).total === 0) return true;
+    return dependencyBlocked(d, s, k);
+  }
+  function savePart(b, cat, s, accVal, limitOverride, d, ignoreEnabled) {
+    var c = s[cat];
+    if (!c || c.pct <= 0) return 0;
+    if (!ignoreEnabled && s.enabled && s.enabled[cat] === false) return 0;
+    if (d && dependencyBlocked(d, s, cat)) return 0;
+    var limit = limitOverride === undefined ? c.limit : limitOverride;
+    return Math.max(0, Math.min(
+      c.max === null || c.max === undefined ? Infinity : c.max,
+      ceiling(b * c.pct, s.fees.roundStep),
+      limitTerm(limit, accVal)
+    ));
+  }
+  function savePartAny(b, cat, s, accVal, d) {
+    // Налог всегда считается независимо от зависимости и выключателя.
+    return savePart(b, cat, s, accVal, undefined, null, true);
+  }
+  function unforeseenAmount(a, s, d) {
+    return savePart(a, 'unforeseen', s, toNum(d && d.accumulators && d.accumulators.unforeseen), undefined, d, false);
+  }
+  function sumApplied(applied) {
+    return Object.keys(applied || {}).reduce(function (sum, k) { return sum + toNum(applied[k]); }, 0);
   }
 
   function calcRow(d, s, A) {
     if (A === '' || A === null || A === undefined) return null;
     var a = num(A);
     if (a === null) return null;
+    s = s || normalizeSettings({});
+    d = d || {};
+    var keys = categoryKeys(s);
+    var acc = d.accumulators || {};
+    var fee = s.fees.cardNoFee ? 0 : Math.max(s.fees.feeMin, Math.round(a * s.fees.feePct));
+    var b = Math.round(a) - fee;
+    var applied = {};
+    var row = { a: a, b: b, fee: fee };
 
-    // B: сумма поступления = A − MAX(40, ROUND(A × 3,5%, 2))
-    // Без комиссии при получении на карту; обычный переключатель только скрывает столбец.
-    var fee = s.fees.cardNoFee ? 0 : Math.max(s.fees.feeMin, Math.round(a * s.fees.feePct));   // комиссия в целых рублях
-    var b = Math.round(a) - fee;   // поступление — целые рубли, без копеек
-    if (b === 0) return { a: a, b: 0, fee: fee, tax: 0, pharma: 0, care: 0, debt: 0, unforeseen: unforeseenAmount(a, s), free: -unforeseenAmount(a, s), applied: { tax: 0, pharma: 0, care: 0, debt: 0 } };
+    if (b === 0) {
+      keys.forEach(function (k) { applied[k] = 0; row[k] = 0; });
+      var zeroUnforeseen = unforeseenAmount(a, s, d);
+      applied.unforeseen = zeroUnforeseen;
+      row.unforeseen = zeroUnforeseen;
+      row.free = -zeroUnforeseen;
+      row.applied = applied;
+      row.blocked = {};
+      keys.forEach(function (k) { row.blocked[k] = categoryBlocked(d, s, k); });
+      return row;
+    }
 
-    var acc = d.accumulators || { tax: 0, pharma: 0, care: 0, debt: 0 };
-
-    // C: налог — считается всегда, галочка только скрывает столбец
-    // ВАЖНО: все категории считаются от СУММЫ ТРАНЗАКЦИИ (a, первый столбец),
-    // а не от поступления b. Комиссия уменьшает только «Сумма поступления»
-    // и «Свободные».
-    var tax = savePartAny(a, 'tax', s, acc.tax);
-
-    // D: фарма
-    var pharma = savePart(a, 'pharma', s, acc.pharma);
-
-    // E: уход/косметика — не начисляется, пока копилка фармы не заполнена до лимита
-    // пока копилка фармы не упёрлась в лимит — уход/косметика не считается вовсе
-    var careBlocked = (s.pharma.limit !== null && s.pharma.limit > 0 &&
-                       toNum(acc.pharma) < s.pharma.limit) ||
-                      (s.pharma.limit === null && s.pharma.max !== null &&
-                       toNum(acc.pharma) < s.pharma.max);
-    var care = careBlocked ? 0 : savePart(a, 'care', s, acc.care);
-
-    // F: долг
-    var debt = savePart(a, 'debt', s, acc.debt);
-
-    // G: свободные финансы
-    var free = b - tax - pharma - care - debt - unforeseenAmount(a, s);
-
-    return {
-      a: a, b: b, fee: fee,
-      tax: tax, pharma: pharma, care: care, debt: debt, unforeseen: unforeseenAmount(a, s), free: free,
-      careBlocked: careBlocked,
-      careBlockedBy: 'pharma',
-      applied: { tax: tax, pharma: pharma, care: care, debt: debt }
-    };
+    keys.forEach(function (k) {
+      var value;
+      if (k === 'tax') value = savePartAny(a, k, s, toNum(acc[k]), d);
+      else if (k === 'debt') {
+        var debtLimit = debtTotals(d).total;
+        var debtAcc = Math.max(0, Math.min(toNum(acc.debt), debtLimit));
+        value = debtLimit === 0 ? 0 : savePart(a, k, s, debtAcc, debtLimit, d);
+      } else value = savePart(a, k, s, toNum(acc[k]), undefined, d, false);
+      applied[k] = value;
+      row[k] = value;
+    });
+    // Для совместимости с старыми вызовами.calcRow всегда возвращает поля
+    // начальных категорий, даже если категория удалена из копилок.
+    ['tax', 'pharma', 'care', 'debt', 'unforeseen'].forEach(function (k) {
+      if (typeof row[k] !== 'number') { row[k] = 0; applied[k] = 0; }
+    });
+    row.unforeseen = applied.unforeseen;
+    row.free = b - sumApplied(applied);
+    row.applied = applied;
+    row.blocked = {};
+    keys.forEach(function (k) { row.blocked[k] = categoryBlocked(d, s, k); });
+    row.careBlocked = !!row.blocked.care;
+    row.careBlockedBy = 'pharma';
+    return row;
   }
 
-  /**
-   * Долг с одного заработка — ровно то же число, что в столбце «Долг»
-   * автоматического расчёта для этой суммы. Использует ту же формулу:
-    * CEILING(сумма транзакции × %, шаг), с учётом максимума и остатка лимита копилки.
-   */
   function debtPartOfRow(d, s, A) {
     var row = calcRow(d, s, A);
     return row ? row.debt : 0;
   }
-
-  /** Внутренняя: зачислить заработок в копилки d (мутирует d.accumulators). */
+  function ensureAccumulators(d, s) {
+    if (!d.accumulators) d.accumulators = {};
+    categoryKeys(s).forEach(function (k) { if (typeof d.accumulators[k] !== 'number') d.accumulators[k] = 0; });
+    return d.accumulators;
+  }
   function applyEarning(d, s, amount) {
+    s = s || normalizeSettings({});
     var row = calcRow(d, s, amount);
     if (!row) return null;
-    ['tax', 'pharma', 'care', 'debt'].forEach(function (k) {
-      var limit = s[k].limit === null ? Infinity : s[k].limit;
-      d.accumulators[k] = Math.min(limit, toNum(d.accumulators[k]) + row.applied[k]);
+    var acc = ensureAccumulators(d, s);
+    var manualDebtInfo = debtTotals(d);
+    categoryKeys(s).forEach(function (k) {
+      var c = s[k];
+      var manualDebt = k === 'debt';
+      var limit = manualDebt ? manualDebtInfo.total : (c.limit === null || c.limit === undefined ? Infinity : c.limit);
+      var current = toNum(acc[k]);
+      if (manualDebt && limit === 0) return;
+      if (manualDebt) current = Math.max(0, Math.min(current, limit));
+      acc[k] = Math.max(0, Math.min(limit, current + toNum(row.applied[k])));
     });
     return row.applied;
   }
-
   function unapplyEarning(d, applied) {
     if (!applied) return;
-    ['tax', 'pharma', 'care', 'debt'].forEach(function (k) {
+    if (!d.accumulators) d.accumulators = {};
+    Object.keys(applied).forEach(function (k) {
       d.accumulators[k] = Math.max(0, toNum(d.accumulators[k]) - toNum(applied[k]));
     });
   }
-
+  function adjustDebtAccumulator(d, delta) {
+    if (!d.accumulators) d.accumulators = {};
+    d.accumulators.debt = Math.max(0, toNum(d.accumulators.debt) + toNum(delta));
+    return d.accumulators.debt;
+  }
   function sumPayments(s, mode) {
     var t = 0;
     (s.payments || []).forEach(function (p) {
@@ -358,124 +581,95 @@
     return t;
   }
 
-  /**
-   * Полный расчёт состояния — всё, что нужно интерфейсу.
-   */
   function compute(dataIn, settingsIn) {
     var s = normalizeSettings(settingsIn);
+    var hasExplicitAccumulators = !!(dataIn && dataIn.accumulators && typeof dataIn.accumulators === 'object');
     var d = normalizeData(dataIn);
+    ensureAccumulators(d, s);
     if (d.earnings === null) {
-      // Первый запуск: добавляем примеры и зачисляем
-      // уже отмеченные заработки в копилки.
       d.earnings = seedEarnings();
-      d.accumulators = { tax: 0, pharma: 0, care: 0, debt: 0 };
-      d.earnings.forEach(function (e) {
-        if (e.split) e.applied = applyEarning(d, s, e.amount);
-      });
-    }
-
-    var STD = (s.sumPresets && s.sumPresets.length) ? s.sumPresets : [1000, 2000, 3000, 4000, 5000, 6000, 8000, 10000, 25000];
-    var rows = STD.map(function (a) { return calcRow(d, s, a); });
-    var custom = calcRow(d, s, d.customSum); // A11
-    rows.push(custom);
-
-    // Активный заработок: последний, где есть сумма и не отмечен «разобрала»
-    var earnings = d.earnings;
-    var activeIdx = -1;
-    for (var i = earnings.length - 1; i >= 0; i--) {
-      if (earnings[i].amount && !earnings[i].split) { activeIdx = i; break; }
-    }
-    var active = activeIdx >= 0 ? earnings[activeIdx] : null;
-    var last = earnings.length ? earnings[earnings.length - 1] : null;
-    var allDone = !!(last && last.split);
-
-    // Подсветка строки: та, что совпадает с активной суммой
-    var highlightRow = -1;
-    if (active) {
-      for (var r = 0; r < rows.length; r++) {
-        if (rows[r] && rows[r].a === active.amount) { highlightRow = r; break; }
+      if (hasExplicitAccumulators) {
+        // Не пересчитываем уже сохранённые балансы при миграции старых
+        // данных. Примерный заработок остаётся, но не списывается повторно.
+        d.earnings.forEach(function (e) { if (e.split) e.applied = {}; });
+      } else {
+        categoryKeys(s).forEach(function (k) { d.accumulators[k] = 0; });
+        d.earnings.forEach(function (e) { if (e.split) e.applied = applyEarning(d, s, e.amount); });
       }
     }
 
-    // если последняя строка отмечена — подсветку убираем
-    if (allDone) highlightRow = -1;
+    // Общая сумма реальных отложений: все текущие копилки, кроме налога
+    // и долга. Неразобранная транзакция здесь не участвует.
+    var deferredTotal = categoryKeys(s).reduce(function (sum, k) {
+      return k === 'tax' || k === 'debt' ? sum : sum + toNum(d.accumulators[k]);
+    }, 0);
 
-    // B23 / B24
+    var STD = (s.sumPresets && s.sumPresets.length) ? s.sumPresets : [1000, 2000, 3000, 4000, 5000, 6000, 8000, 10000, 25000];
+    var rows = STD.map(function (a) { return calcRow(d, s, a); });
+    rows.push(calcRow(d, s, d.customSum));
+    var earnings = d.earnings;
+    var activeIdx = -1;
+    for (var i = earnings.length - 1; i >= 0; i--) if (earnings[i].amount && !earnings[i].split) { activeIdx = i; break; }
+    var active = activeIdx >= 0 ? earnings[activeIdx] : null;
+    var last = earnings.length ? earnings[earnings.length - 1] : null;
+    var allDone = !!(last && last.split);
+    var highlightRow = -1;
+    if (active && !allDone) {
+      for (var r = 0; r < rows.length; r++) if (rows[r] && rows[r].a === active.amount) { highlightRow = r; break; }
+    }
+
     var deferred = 0, free = 0, deferredFormula = '', freeFormula = '';
     if (!allDone && active) {
       var actRow = null;
       for (var k = 0; k < rows.length; k++) if (rows[k] && rows[k].a === active.amount) { actRow = rows[k]; break; }
       if (!actRow) actRow = calcRow(d, s, active.amount);
-      deferred = actRow ? actRow.tax + actRow.pharma + actRow.care + actRow.debt + actRow.unforeseen : 0;
+      deferred = actRow ? sumApplied(actRow.applied) : 0;
       free = actRow ? actRow.free : 0;
       deferredFormula = 'Сумма отложений по категориям';
       freeFormula = 'Поступление минус отложения, до платежей';
     }
-
-    // Блок «Расчет долга»
-    var debtLimit = s.debt.limit;
-    var realDebt = Math.max(0, (debtLimit === null ? 0 : debtLimit) - toNum(d.accumulators.debt)); // A15
-    var toEarn = realDebt === 0 ? 0 : (s.debt.pct > 0 ? ceiling(realDebt / s.debt.pct, s.fees.roundStep) : 0); // B15
-
+    var debtInfo = debtTotals(d);
+    var hasManualDebts = debtInfo.rows.length > 0;
+    var debtLimit = debtInfo.total;
+    var savedDebt = Math.max(0, Math.min(toNum(d.accumulators.debt), debtLimit));
+    var realDebt = Math.max(0, debtLimit - savedDebt);
+    var toEarn = realDebt === 0 ? 0 : (s.debt.pct > 0 ? ceiling(realDebt / s.debt.pct, s.fees.roundStep) : 0);
     var earnRows = earnings.map(function (e) {
       var amt = toNum(e.amount);
-      return {
-        payment: e.payment,
-        amount: e.amount,
-        // F15:F24 — та же база, что и в автоматическом расчёте:
-                // F15:F24 — та же база, что и в автоматическом расчёте:
-        // процент берётся от полной суммы транзакции, до вычета комиссии.
-        // Иначе «Уйдёт на долг» в блоке заработков расходится со столбцом «Долг» в таблице.
-        debtPart: debtPartOfRow(d, s, amt),
-        date: e.date,
-        split: !!e.split
-      };
+      return Object.assign({}, e, { payment: e.payment, amount: e.amount, debtPart: debtPartOfRow(d, s, amt), date: e.date, split: !!e.split });
     });
-    var totalDebtPart = earnRows.reduce(function (acc2, r2) { return acc2 + r2.debtPart; }, 0);
+    var totalDebtPart = earnRows.reduce(function (sum, r) { return sum + r.debtPart; }, 0);
 
-    // Цели и обратный расчёт «сколько нужно заработать, чтобы хватило»
-    // заблокирован ли уход копилкой фармы (для подписи в интерфейсе)
-    var careBlockedNow = (s.pharma.limit !== null && s.pharma.limit > 0 &&
-                          toNum(d.accumulators.pharma) < s.pharma.limit) ||
-                         (s.pharma.limit === null && s.pharma.max !== null &&
-                          toNum(d.accumulators.pharma) < s.pharma.max);
-
-    // заполненные копилки (достигнут лимит → категория сама перестаёт откладывать)
+    var careBlockedNow = categoryKeys(s).indexOf('care') >= 0 && dependencyBlocked(d, s, 'care');
     var filled = {};
-    ['tax','pharma','care','debt'].forEach(function (k) {
-      var lim = s[k].limit;
+    var blocked = {};
+    categoryKeys(s).forEach(function (k) {
+      var lim = k === 'debt' ? debtLimit : s[k].limit;
       filled[k] = lim !== null && lim !== undefined && lim > 0 && toNum(d.accumulators[k]) >= lim;
+      blocked[k] = categoryBlocked(d, s, k);
     });
 
-    var goalsSum = (s.goals || []).reduce(function (acc3, g) { return acc3 + toNum(g.cost); }, 0);
+    var goalsSum = (s.goals || []).reduce(function (sum, g) { return sum + toNum(g.cost); }, 0);
     var gc = s.goalsConfig || {};
     var manualPct = typeof gc.pct === 'number' ? gc.pct : 0;
     var goalsSharePctPre = effectiveGoalShare(d, s);
     var goals = (s.goals || []).map(function (g) {
-      var cost = toNum(g.cost);
-      var need = null;
+      var cost = toNum(g.cost), need = null;
       if (cost > 0) {
-        if (gc.autoCalc === false) {
-          // ручной режим: делим стоимость на заданный процент
-          need = manualPct > 0 ? ceiling(cost / (manualPct / 100), s.fees.roundStep) : null;
-        } else {
-          // авто: делим стоимость на реальную долю, которая доходит до цели
+        if (gc.autoCalc === false) need = manualPct > 0 ? ceiling(cost / (manualPct / 100), s.fees.roundStep) : null;
+        else {
           var share = goalsSharePctPre / 100;
           need = share > 0 ? ceiling(cost / share, s.fees.roundStep) : null;
         }
       }
       return { tags: g.tags || [], tag: (g.tags || []).join(', '), priority: g.priority, title: g.title, cost: cost, need: need };
     });
+    var goalsSharePct = gc.autoCalc === false ? manualPct : goalsSharePctPre;
 
-    // показываем, какая доля заработка реально доходит до цели (для подписи)
-    var goalsSharePct = (gc.autoCalc === false) ? manualPct : goalsSharePctPre;
-
-    // сводка платежей по периодам (для блока на главной и вкладки «Платежи»)
     var payByPeriod = { monthly: 0, yearly: 0, once: 0, other: 0 };
     (s.payments || []).forEach(function (p) {
       if (p.include === false) return;
-      var amt = toNum(p.amount);
-      var per = String(p.period || '').trim().toLowerCase();
+      var amt = toNum(p.amount), per = String(p.period || '').trim().toLowerCase();
       if (per === 'ежемесячно' || per === '') payByPeriod.monthly += amt;
       else if (per === 'ежегодно') payByPeriod.yearly += amt;
       else if (per === 'единоразово') payByPeriod.once += amt;
@@ -484,72 +678,35 @@
     payByPeriod.monthlyTotal = payByPeriod.monthly + payByPeriod.other + payByPeriod.yearly / 12;
 
     return {
-      settings: s,
-      data: d,
-      names: s.names,
-      enabled: s.enabled,
-      filled: filled,
-      careBlocked: careBlockedNow,
-      mainBlocks: s.mainBlocks,
-      rows: rows,
-      sumPresets: STD,
-      highlightRow: highlightRow,
-      activeIndex: activeIdx,
-      active: active,
-      allDone: allDone,
-      deferred: deferred,
-      free: free,
-      deferredFormula: deferredFormula,
-      freeFormula: freeFormula,
-      earnings: earnRows,
-      totalDebtPart: totalDebtPart,
-      extraPayments: d.extraPayments,
-      accumulators: d.accumulators,
-      debt: {
-        limit: debtLimit,
-        realDebt: realDebt,      // A15
-        toEarn: toEarn,          // B15
-        pct: s.debt.pct,
-        saved: toNum(d.accumulators.debt)
-      },
-      payments: s.payments,
-      paymentsSum: sumPayments(s, 'all'),
-      payByPeriod: payByPeriod,
-      paymentsIncluded: sumPayments(s, 'incl'),
-      goals: goals,
-      goalsSum: goalsSum,
-      goalsSharePct: goalsSharePct,
-      goalsConfig: s.goalsConfig,
-      accent: s.accent,
-      moneyOnAccount: d.moneyOnAccount,
-      customSum: d.customSum
+      settings: s, data: d, names: s.names, enabled: s.enabled, filled: filled, blocked: blocked,
+      categoryKeys: categoryKeys(s), orderedCategoryKeys: orderedCategoryKeys(s), customCategories: s.customCategories,
+      careBlocked: careBlockedNow, mainBlocks: s.mainBlocks, rows: rows, sumPresets: STD,
+      highlightRow: highlightRow, activeIndex: activeIdx, active: active, allDone: allDone,
+      deferred: deferred, free: free, deferredFormula: deferredFormula, freeFormula: freeFormula,
+      deferredTotal: deferredTotal,
+      earnings: earnRows, totalDebtPart: totalDebtPart, extraPayments: d.extraPayments,
+      goalPurchases: d.goalPurchases, debts: debtInfo.rows, debtRepayments: d.debtRepayments,
+      debtInfo: debtInfo, accumulators: d.accumulators,
+      debt: { limit: debtLimit, realDebt: realDebt, toEarn: toEarn, pct: s.debt.pct, saved: savedDebt, total: debtInfo.total, original: debtInfo.original, repaid: debtInfo.repaid, hasManual: hasManualDebts, empty: debtInfo.total === 0 },
+      payments: s.payments, paymentsSum: sumPayments(s, 'all'), payByPeriod: payByPeriod,
+      paymentsIncluded: sumPayments(s, 'incl'), goals: goals, goalsSum: goalsSum,
+      goalsSharePct: goalsSharePct, goalsConfig: s.goalsConfig, accent: s.accent,
+      moneyOnAccount: d.moneyOnAccount, customSum: d.customSum
     };
   }
 
-  /**
-   * Какая примерно доля заработка остаётся на цели (после комиссии,
-   * категорий, непредвиденных и платежей). Для подписи в интерфейсе.
-   */
   function effectiveGoalShare(d, s) {
     var ref = 100000;
     var r = calcRow(d, s, ref);
     if (!r) return 0;
-    // и отложенные, и база доли — от СУММЫ ТРАНЗАКЦИИ (первый столбец)
     var payments = sumPayments(s, 'incl');
     return Math.max(0, r.a > 0 ? Math.round((r.free - payments) / r.a * 1000) / 10 : 0);
   }
-
-  /**
-   * Сколько должна быть сумма заработка, чтобы после отложений
-   * на руках осталось не меньше cost (для «Целей»).
-   */
   function solveForGoal(cost, dataIn, settingsIn) {
-    var s = normalizeSettings(settingsIn);
-    var d = normalizeData(dataIn);
+    var s = normalizeSettings(settingsIn), d = normalizeData(dataIn);
     var lo = 0, hi = 2000000;
     for (var i = 0; i < 80; i++) {
-      var mid = Math.round((lo + hi) / 2);
-      var r = calcRow(d, s, mid);
+      var mid = Math.round((lo + hi) / 2), r = calcRow(d, s, mid);
       if (!r) { lo = mid; continue; }
       var payments = sumPayments(s, 'incl');
       if (r.free - payments >= cost) hi = mid; else lo = mid;
@@ -560,13 +717,11 @@
   var api = {
     round2: round2, ceiling: ceiling, num: num, toNum: toNum, money: money, pct: pct,
     calcRow: calcRow, compute: compute, solveForGoal: solveForGoal,
-    applyEarning: applyEarning, unapplyEarning: unapplyEarning, effectiveGoalShare: effectiveGoalShare,
-    normalizeSettings: normalizeSettings, normalizeData: normalizeData,
-    sumPayments: sumPayments, seedEarnings: seedEarnings,
-    DEFAULT_SETTINGS: DEFAULT_SETTINGS, DEFAULT_DATA: DEFAULT_DATA,
-    SETTING_FIELDS: SETTING_FIELDS, CATS: CATS
+    applyEarning: applyEarning, unapplyEarning: unapplyEarning, adjustDebtAccumulator: adjustDebtAccumulator, effectiveGoalShare: effectiveGoalShare,
+    normalizeSettings: normalizeSettings, normalizeData: normalizeData, categoryKeys: categoryKeys, orderedCategoryKeys: orderedCategoryKeys, categoryBlocked: categoryBlocked,
+    sumPayments: sumPayments, seedEarnings: seedEarnings, debtTotals: debtTotals,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS, DEFAULT_DATA: DEFAULT_DATA, SETTING_FIELDS: SETTING_FIELDS, CATS: CATS
   };
-
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FinEngine = api;
 })(typeof window !== 'undefined' ? window : this);
