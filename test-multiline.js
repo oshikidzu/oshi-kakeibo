@@ -12,5 +12,6 @@ field.scrollHeight=36;ctx.growTextField(field);assert.equal(field.style.height,'
 const key={key:'Enter',ctrlKey:false,preventDefault:()=>prevented++};ctx.multilineKey(key,field);assert.equal(blurred,0);assert.equal(prevented,0);
 key.ctrlKey=true;ctx.multilineKey(key,field);assert.equal(blurred,1);ctx.multilineKey(key,field,true);assert.equal(added,1);
 key.isComposing=true;ctx.multilineKey(key,field,true);assert.equal(added,1);
-assert.equal((html.match(/<textarea class="inp auto-text"/g)||[]).length,3);
+// Поля заработка, истории покупок, долга и его погашения.
+assert.equal((html.match(/<textarea class="inp auto-text"/g)||[]).length,5);
 console.log('Multiline fields: grow/shrink, 3-line cap, scrolling, Enter, Ctrl+Enter, IME — OK');
