@@ -47,6 +47,11 @@
   /* Внутренний отступ карточки: на него же выравниваются заголовки блоков. */
   --pad-card-x:24px;
   --pad-card-y:22px;
+
+  /* Акцентные числа: крупные суммы в плитках и итогах. */
+  --num-lg:26px;
+  --num-md:22px;
+  --num-sm:19px;
 }
 /* Тёмная тема: базовые оттенки по референсу; акцент слегка тонирует интерфейс. */
 html[data-theme="dark"]{
@@ -86,7 +91,8 @@ body{margin:0;font-family:"Manrope","Segoe UI",system-ui,-apple-system,sans-seri
 .tabs button:hover{background:var(--hover);color:var(--ink)}
 .tabs button.active{background:var(--accent-mid,var(--accent));color:var(--on-accent)}
 .top .right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
-.top .right button{border:1px solid var(--line);background:var(--card);border-radius:var(--r-pill);padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.top .right button{border:1px solid var(--line);background:var(--card);border-radius:var(--r-pill);padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.top .right button svg{width:17px;height:17px;flex:none}
 .top .right:empty{display:none}
 
 /* ---------- боковая панель ---------- */
@@ -127,7 +133,7 @@ h1,.block-title{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-
 .kopilki-total{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;max-width:620px;padding:0;margin:18px auto 0;border:0;background:transparent}
 .kopilki-total .lbl{font-weight:650}
 .kopilki-total .caption{margin:5px 0 0;max-width:720px}
-.kopilki-total strong{font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kopilki-total strong{font-size:var(--num-md);white-space:nowrap;font-variant-numeric:tabular-nums}
 .kopilki-block{margin-bottom:18px}
 @media (max-width:760px){.kpi-grid{grid-template-columns:1fr}.kopilki-total{flex-wrap:wrap;gap:8px}}
 .kpi.done{background:var(--ok-bg);border-color:var(--ok-line)}
@@ -136,7 +142,7 @@ h1,.block-title{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-
 .piggy-bank-card.blocked{background:var(--panel);opacity:.85}
 .kpi.empty{background:var(--panel);border-color:var(--off-line);box-shadow:none;color:var(--off-ink)}
 .kpi.empty .lbl,.kpi.empty .kpi-sum,.kpi.empty .cap,.kpi.empty .muted{color:var(--off-ink)}
-.kpi-sum{font-size:22px;font-weight:700;margin:8px 0 2px;letter-spacing:-.01em}
+.kpi-sum{font-size:var(--num-md);font-weight:700;margin:8px 0 2px;letter-spacing:-.01em}
 .kpi-sum .of{font-size:12.5px;font-weight:500;color:var(--muted)}
 .pill{display:inline-block;font-size:10.5px;border-radius:var(--r-pill);padding:1px 7px;background:var(--pill-bg);color:var(--pill-ink);font-weight:600;vertical-align:1px}
 .pill.grey{background:var(--tag-bg);color:var(--muted)}
@@ -226,8 +232,8 @@ h1,.block-title{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-
 /* KPI */
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r-block);padding:18px 20px;box-shadow:var(--shadow)}
 .kpi .lbl{color:var(--muted);font-size:12.5px;font-weight:500}
-.kpi .val{font-size:26px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
-.kpi .val.small{font-size:19px}
+.kpi .val{font-size:var(--num-lg);font-weight:700;margin-top:6px;letter-spacing:-.02em}
+.kpi .val.small{font-size:var(--num-sm)}
 .kpi .cap{color:var(--muted);font-size:12px;margin-top:8px}
 .kpi .val.neg{color:var(--neg)} .kpi .val.pos{color:var(--pos)}
 
@@ -295,8 +301,12 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:po
 .mini .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px}
 .mini .row b{color:var(--ink);font-weight:600}
 
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-ink);padding:11px 20px;border-radius:var(--r-pill);font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;box-shadow:0 10px 30px rgba(16,32,48,.22)}
-.toast.show{opacity:1}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);background:var(--toast-bg);color:var(--toast-ink);padding:11px 20px;border-radius:var(--r-pill);font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;box-shadow:0 10px 30px rgba(16,32,48,.22)}
+.toast.show{opacity:1;pointer-events:auto}
+/* Действие прямо в тосте: «Отменить» после удаления. */
+.toast-action{border:0;border-radius:var(--r-pill);background:rgba(255,255,255,.16);color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.toast-action:hover{background:rgba(255,255,255,.28)}
+.toast-action:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .small-note{color:var(--muted);font-size:12px}
 .frozen{background:var(--ok-bg);border:1px solid var(--ok-line)}
 .frozen b{color:var(--ok-ink)}
@@ -348,6 +358,8 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
   .top{width:calc(100% - 28px);padding:8px 10px;gap:4px;border-radius:var(--r-menu)}
   .top .logo{border-right:0;margin-right:0;padding-right:6px}
   .top .logo span{display:none}
+  .top .logo b{display:none}
+  .top .logo{padding-right:0;margin-right:0}
   .tabs{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
   .tabs button{padding:8px 12px;font-size:13px}
   .main{padding:16px 14px 50px}
@@ -356,7 +368,12 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 
 /* ---------- Новые элементы макета ---------- */
 .tabs button svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-tr:hover td{background:var(--hover)}
+/* Подсветка строки — только у таблиц с полями: в читаемых таблицах она
+   обещает клик, которого нет. */
+#earnTable tr:hover td,#monthlySummary tr:hover td,#payTable tr:hover td,
+#debtTable tr:hover td,#debtRepaymentTable tr:hover td,#goalTable tr:hover td,
+#goalHistoryTable tr:hover td,#settingsTable tr:hover td,
+#mainBlocksTable tr:hover td{background:var(--hover)}
 tr.hl:hover td{background:var(--hl)}
 /* Зависимость и «В расчёте» — по центру своей колонки. */
 #settingsTable .piggy-dependency.compact{grid-template-columns:auto minmax(120px,180px);justify-content:center}
@@ -378,7 +395,8 @@ tr.hl:hover td{background:var(--hl)}
 /* 1.0.5 preview: preserve the existing layout, without sticky navigation. */
 .top,.tabbar{position:relative;top:auto}
 .period-pick svg{flex:none;color:var(--muted)}
-.history-btn{width:34px;height:34px;border:0;border-radius:var(--r-icon);background:transparent;color:var(--ink);font-size:23px;cursor:pointer}
+.btn:focus-visible,.tabs button:focus-visible,.pick:focus-visible,.date-button:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.history-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:var(--r-icon);background:transparent;color:var(--ink);cursor:pointer}
 .history-btn:hover:not(:disabled){background:var(--btn-soft-hover)}
 .history-btn:disabled{opacity:.3;cursor:default}
 .payment-paid td{background:var(--ok-bg);color:var(--muted)}
@@ -407,7 +425,7 @@ tr.hl:hover td{background:var(--hl)}
 #payTable .period-pick{width:100%;max-width:none}
 #payTable th,#payTable td{vertical-align:middle}
 
-.top .right .history-btn{border:0;background:transparent;box-shadow:none;width:34px;height:34px;padding:0;font-size:23px;border-radius:var(--r-icon)}
+.top .right .history-btn{border:0;background:transparent;box-shadow:none;width:34px;height:34px;padding:0;border-radius:var(--r-icon)}
 .top .right .history-btn:hover:not(:disabled){background:var(--btn-soft-hover)}
 .top .right #redoBtn{margin-right:14px}
 .top .right .history-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -420,13 +438,14 @@ tr.hl:hover td{background:var(--hl)}
 .history-meta .tag{margin-right:0}
 .history-priority{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;white-space:nowrap}
 .empty-state{padding:18px 4px;color:var(--muted);font-size:13px}
+.empty-action{margin-top:12px}
 /* Короткая подсветка блока, к которому привели кнопкой из другого раздела. */
 @keyframes flashRing{from{box-shadow:0 0 0 6px var(--accent-soft)}to{box-shadow:0 0 0 14px transparent}}
 .card.flash{border-color:var(--accent-mid,var(--accent));animation:flashRing .9s ease-out 1}
 .debts-footer{margin-top:12px;align-items:flex-end}
 .debt-total{text-align:right;margin-left:auto}
 .debt-total span{display:block;color:var(--muted);font-size:12px}
-.debt-total b{display:block;font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.debt-total b{display:block;font-size:var(--num-md);font-variant-numeric:tabular-nums;white-space:nowrap}
 .debt-paid td{background:var(--ok-bg);color:var(--muted)}
 .debt-paid td:first-child{border-radius:var(--r-row) 0 0 var(--r-row)}.debt-paid td:last-child{border-radius:0 var(--r-row) var(--r-row) 0}
 .debt-paid input.inp{color:var(--muted)}
@@ -656,6 +675,10 @@ table th:last-child,table td:last-child{padding-right:0}
 /* Первый столбец расчёта: поле «своя сумма» стоит по краю карточки, а числа и
    заголовок — по тексту внутри поля (рамка 1 px + отступ 12 px = 13 px). */
 #autoTable th.transaction-text,#autoTable td.transaction-text{padding-left:13px}
+/* Системная настройка «уменьшить движение»: анимации и переходы выключаем. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
@@ -667,12 +690,12 @@ table th:last-child,table td:last-child{padding-right:0}
     </div>
     <nav class="tabs" id="nav">
       <button data-sec="home" class="active" data-row="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h3.5v-5.5h3V20.5H17a1.5 1.5 0 0 0 1.5-1.5V9.5"/></svg>Главная</button>
-      <button data-sec="money" data-row="1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M6 7V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>Копилки · Платежи · Цели</button>
+      <button data-sec="money" data-row="1" title="Копилки · Платежи · Цели" aria-label="Копилки, платежи и цели"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M6 7V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>Копилки</button>
       <button data-sec="debts" data-row="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M7 7V5h10v2M8 12h8"/></svg>Долги</button>
       <button data-sec="history" data-row="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>История</button>
       <button data-sec="settings" data-row="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8"/><path d="M16 7h4"/><circle cx="14" cy="7" r="2"/><path d="M4 17h4"/><path d="M12 17h8"/><circle cx="10" cy="17" r="2"/></svg>Настройки</button>
     </nav>
-    <div class="right"><button class="history-btn" id="undoBtn" type="button" onclick="undoAction()" aria-label="Отменить" title="Нечего отменять · Ctrl+Z" disabled>↶</button><button class="history-btn" id="redoBtn" type="button" onclick="redoAction()" aria-label="Вернуть" title="Нечего возвращать · Ctrl+Shift+Z" disabled>↷</button><button id="themeBtn" type="button" onclick="toggleTheme()" aria-label="Включить тёмную тему" title="Включить тёмную тему"><span aria-hidden="true">☾</span></button></div>
+    <div class="right"><button class="history-btn" id="undoBtn" type="button" onclick="undoAction()" aria-label="Отменить" title="Нечего отменять · Ctrl+Z" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9.5a6.5 6.5 0 0 1 0 13H10"/></svg></button><button class="history-btn" id="redoBtn" type="button" onclick="redoAction()" aria-label="Вернуть" title="Нечего возвращать · Ctrl+Shift+Z" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9.5a6.5 6.5 0 0 0 0 13H14"/></svg></button><button id="themeBtn" type="button" onclick="toggleTheme()" aria-label="Включить тёмную тему" title="Включить тёмную тему" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z"/></svg></button></div>
   </header>
 
   <main class="main">
@@ -695,7 +718,7 @@ table th:last-child,table td:last-child{padding-right:0}
         <p class="sub-note">Новое поступление появляется в таблице ниже. После отметки «Разобрано» распределение уходит в копилки.</p>
         <div class="flex transaction-form" style="margin-bottom:10px">
           <div class="field grow"><textarea class="inp auto-text" rows="1" id="newEarnName" aria-label="Поступление средств" placeholder="Поступление средств" oninput="growTextField(this)" onkeydown="multilineKey(event,this,true)"></textarea></div>
-          <div class="field"><input class="inp num md" id="newEarnAmount" placeholder="сумма, ₽" inputmode="decimal" onkeydown="if(event.key==='Enter')earnAdd()"></div>
+          <div class="field"><input class="inp num md" id="newEarnAmount" aria-label="Сумма поступления" placeholder="сумма, ₽" inputmode="decimal" onkeydown="if(event.key==='Enter')earnAdd()"></div>
           <button class="btn" onclick="earnAdd()">Подтвердить</button>
         </div>
         <div id="earnTable"></div>
@@ -984,7 +1007,7 @@ table th:last-child,table td:last-child{padding-right:0}
     <button class="btn ghost goal-delete-cancel" onclick="goalDeleteCancel()">Оставить в целях</button>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <dialog class="payment-review" id="paymentReview" aria-labelledby="paymentReviewTitle"><div class="small-note" id="paymentReviewMonth"></div><h2 id="paymentReviewTitle">Все подписки оплачены?</h2><p class="small-note">Отметь каждый платёж перед переходом в следующий месяц.</p><div id="paymentReviewRows"></div><p class="small-note" id="paymentReviewTotals"></p><p class="small-note">При переносе долг сохранится. У ежемесячной подписки к нему добавится платёж за новый месяц.</p><button class="btn review-confirm" id="paymentReviewConfirm" onclick="confirmPaymentReview()" disabled>Подтвердить</button><br><button class="btn ghost" style="margin-top:12px" onclick="deferPaymentReview()">Решить позже</button></dialog>
 <script src="engine.js"></script>
@@ -1018,14 +1041,45 @@ async function storeSave(){
 let state = { settings: {}, data: {}, ui: { cols: { tax:true, pharma:true, care:true, debt:true, fee:false } } };
 let R = null;
 
+/* Иконки шапки: только SVG, как и везде в интерфейсе (см. docs/ui-kit.md). */
+const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z"/></svg>';
+const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>';
 const els = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mny = n => FinEngine.money(n);
 const todayISO = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 
-function toast(msg){
-  const t = els('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 1800);
+/* Сообщение внизу экрана. opts.action — кнопка действия (например, «Отменить»),
+   opts.duration — время показа в миллисекундах. */
+/* Пустое состояние: короткий текст и кнопка действия, чтобы её не искали
+   под таблицей. */
+function emptyState(text, actionHtml){
+  return '<div class="empty-state">' + text
+    + (actionHtml ? '<div class="empty-action">' + actionHtml + '</div>' : '')
+    + '</div>';
+}
+function toast(msg, opts){
+  const t = els('toast'), o = opts || {};
+  clearTimeout(t._h);
+  t.innerHTML = '<span class="toast-text">' + esc(msg) + '</span>';
+  if (o.action && typeof o.onAction === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-action';
+    btn.textContent = o.action;
+    btn.addEventListener('click', () => {
+      t.classList.remove('show');
+      clearTimeout(t._h);
+      o.onAction();
+    });
+    t.appendChild(btn);
+  }
+  t.classList.add('show');
+  t._h = setTimeout(() => t.classList.remove('show'), o.duration || 2800);
+}
+// Удаление всегда можно вернуть: та же отмена, что в шапке и по Ctrl+Z.
+function toastUndo(msg){
+  toast(msg, { action: 'Отменить', onAction: undoAction, duration: 5200 });
 }
 
 function refresh(){
@@ -1079,7 +1133,7 @@ if (window.finApi && typeof window.finApi.version === 'function') {
 }
   bindUpdateStatus();
   refresh();
-  switchSec('home');
+  switchSec(savedSection());
   applyAccent((R && R.accent) || '#2f6f6d');
   historyReady = true; history.reset(state); updateHistoryButtons();
   maybeReviewPayments();
@@ -1092,13 +1146,57 @@ els('nav').addEventListener('click', e => {
   const btn = e.target.closest('button[data-sec]');
   if (btn) switchSec(btn.dataset.sec);
 });
+const SECTIONS = ['home', 'money', 'debts', 'history', 'settings'];
+const SECTION_KEY = 'oshi.section';
+function savedSection(){
+  try { const saved = localStorage.getItem(SECTION_KEY); return SECTIONS.includes(saved) ? saved : 'home'; }
+  catch (e) { return 'home'; }
+}
 function switchSec(name){
+  if (!SECTIONS.includes(name)) name = 'home';
+  // Последний открытый раздел переживает перезапуск, но не попадает в отмену.
+  try { localStorage.setItem(SECTION_KEY, name); } catch (e) {}
   requestAnimationFrame(()=>{labelResponsiveTables();resizeTextFields();});
   if (name === 'settings') bindUpdateStatus();
   document.querySelectorAll('.tabs button, .nav button').forEach(b => b.classList.toggle('active', b.dataset.sec === name));
   document.querySelectorAll('main section.sec').forEach(s => s.classList.toggle('active', s.id === 'sec-' + name));
   window.scrollTo(0,0);
 }
+
+/* ---------- Слои поверх страницы ----------
+   Esc закрывает верхний слой, клик по затемнению — открытое окно.
+   Поповеры (списки, календарь) закрывают себя сами, их не перебиваем. */
+const MODAL_CLOSERS = {
+  taxNotice: () => closeTaxNotice(),
+  sumsModal: () => closeSumsModal(),
+  piggyBankModal: () => piggyBankClose(),
+  renameModal: () => renameClose(),
+  goalDeleteModal: () => goalDeleteCancel()
+};
+function popoverOpen(){
+  return ['pickPop', 'tagPop', 'calendarPop'].some(id => {
+    const node = els(id);
+    return node && node.classList.contains('open');
+  });
+}
+function closeTopModal(){
+  const open = [...document.querySelectorAll('.modal.open')];
+  const modal = open[open.length - 1];
+  if (!modal) return false;
+  const close = MODAL_CLOSERS[modal.id];
+  if (close) close(); else modal.classList.remove('open');
+  return true;
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (popoverOpen() || activeInlineRenameKey) return;
+  closeTopModal();
+}, true);
+document.addEventListener('click', e => {
+  if (!e.target || !e.target.classList || !e.target.classList.contains('modal')) return;
+  const close = MODAL_CLOSERS[e.target.id];
+  if (close) close(); else e.target.classList.remove('open');
+});
 
 /* ================= РЕНДЕР ================= */
 // Сохраняем подписи заголовков на ячейках. На десктопе они не влияют на
@@ -1349,6 +1447,7 @@ function earnDel(i){
   if (e.split && e.applied) FinEngine.unapplyEarning(state.data, e.applied);
   state.data.earnings.splice(i, 1);
   refresh();
+  toastUndo('Транзакция удалена');
 }
 
 /* Календарь в стиле приложения для заработков и дополнительных платежей. */
@@ -1823,7 +1922,8 @@ function renderPayments(){
       +'<td class="c">'+periodSelect(i,p.period)+'</td><td class="c">'+onOffSwitch(!!p.include, 'payEdit('+i+',\'include\',this.checked)', 'Учитывать в этом месяце', 'Учитывать платёж: '+(p.name||'без названия'))+'</td>'
       +'<td class="c">'+deleteButton('Удалить платёж','payDel('+i+')')+'</td></tr>';
   });
-  if (!R.payments.length) h += '<tr><td colspan="5"><div class="empty-state">Пока нет повторяющихся платежей.</div></td></tr>';
+  if (!R.payments.length) h += '<tr><td colspan="5">' + emptyState('Пока нет повторяющихся платежей.',
+      '<button class="btn soft" onclick="payAdd()">+ Добавить платёж</button>') + '</td></tr>';
   els('payTable').innerHTML=h+'</table>';
   enhancePickers(els('payTable'));
   labelResponsiveTables(els('payTable'));
@@ -1859,7 +1959,7 @@ function payEdit(i, field, val){
   } else p[field] = val;
   refresh();
 }
-function payDel(i){ state.settings.payments.splice(i,1); refresh(); }
+function payDel(i){ state.settings.payments.splice(i,1); refresh(); toastUndo('Платёж удалён'); }
 
 /* ---------- Долги и их погашения ---------- */
 function debtAdd(){
@@ -1899,7 +1999,7 @@ function debtDel(i){
     if (p.debtId && String(p.debtId) === String(d.id)) { p.debtId = null; p.paymentMethod = ''; }
   });
   refresh();
-  toast('Долг и связанные погашения удалены');
+  toastUndo('Долг и связанные погашения удалены');
 }
 function debtRepaymentAdd(debtId){
   const debts = state.data.debts || [];
@@ -1948,13 +2048,15 @@ function debtRepaymentDel(i){
   if (applied > 0) FinEngine.adjustDebtAccumulator(state.data, applied);
   state.data.debtRepayments.splice(i, 1);
   refresh();
+  toastUndo('Погашение удалено');
 }
 function renderDebts(){
   const rows = (R && R.debts) || FinEngine.debtTotals(state.data).rows;
   const total = R && R.debt ? R.debt.total : FinEngine.debtTotals(state.data).total;
   els('debtTotal').textContent = mny(total);
   if (!rows.length) {
-    els('debtTable').innerHTML = '<div class="empty-state">Пока нет ручных долгов. Добавь строку — она появится здесь и в расчёте долга на главной.</div>';
+    els('debtTable').innerHTML = emptyState('Пока нет ручных долгов. Добавь строку — она появится здесь и в расчёте долга на главной.',
+      '<button class="btn soft" onclick="debtAdd()">+ Добавить долг</button>');
     return;
   }
   let h = '<table><colgroup><col style="width:16%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:36%"><col style="width:6%"></colgroup><tr><th class="c">Дата</th><th class="c">Сумма</th><th class="c">Остаток</th><th class="c">Погашено</th><th>Заметка</th><th class="c"></th></tr>';
@@ -1975,7 +2077,8 @@ function renderDebtRepayments(){
   const list = (R && R.debtRepayments) || state.data.debtRepayments || [];
   const debts = (R && R.debts) || state.data.debts || [];
   let h = '<table><colgroup><col style="width:15%"><col style="width:25%"><col style="width:14%"><col style="width:40%"><col style="width:6%"></colgroup><tr><th class="c">Дата</th><th class="c">Долг</th><th class="c">Сумма</th><th>Заметка</th><th class="c"></th></tr>';
-  if (!list.length) h += '<tr><td colspan="5"><div class="empty-state">Погашений пока нет. Частичный платёж можно добавить кнопкой ниже.</div></td></tr>';
+  if (!list.length) h += '<tr><td colspan="5">' + emptyState('Погашений пока нет. Частичный платёж можно добавить кнопкой ниже.',
+      '<button class="btn soft" onclick="debtRepaymentAdd()">+ Добавить погашение</button>') + '</td></tr>';
   list.forEach((r, i) => {
     const options = debts.map((d, di) => '<option value="' + esc(d.id) + '"' + (String(r.debtId) === String(d.id) ? ' selected' : '') + '>'
       + esc(d.note || ('Долг ' + (di + 1))) + ' · остаток ' + mny(d.remaining) + '</option>').join('');
@@ -2015,7 +2118,8 @@ function renderGoals(){
       + '<td class="c"><b>' + (g.need == null ? '—' : mny(g.need)) + '</b></td>'
       + '<td class="c">' + deleteButton('Удалить цель', 'goalDel(' + i + ')') + '</td></tr>';
   });
-  if (!r.goals.length) h += '<tr><td colspan="6"><div class="empty-state">Пока нет целей. Добавь первую покупку.</div></td></tr>';
+  if (!r.goals.length) h += '<tr><td colspan="6">' + emptyState('Пока нет целей. Добавь первую покупку.',
+      '<button class="btn soft" onclick="goalAdd()">+ Добавить цель</button>') + '</td></tr>';
   h += '</table>';
   h += '<p class="caption">«Нужно заработать» считается ' + (gc.autoCalc === false
       ? 'по проценту ' + FinEngine.pct((gc.pct || 0) / 100) + ' из настроек.'
@@ -2133,7 +2237,8 @@ function renderGoalHistory(){
   let h = '<table><colgroup><col style="width:13%"><col style="width:46%"><col style="width:14%"><col style="width:21%"><col style="width:6%"></colgroup>'
     + '<tr><th class="c">Дата</th><th>Покупка</th><th class="c">Стоимость</th><th class="c">Источник</th><th class="c"></th></tr>';
   if (!list.length) {
-    h += '<tr><td colspan="5"><div class="empty-state">Здесь появятся покупки из формы и цели, при удалении которых выбрано «Куплено».</div></td></tr>';
+    h += '<tr><td colspan="5">' + emptyState('Здесь появятся покупки из формы и цели, при удалении которых выбрано «Куплено».',
+      '<button class="btn soft" onclick="goToPurchaseForm()">+ Добавить покупку</button>') + '</td></tr>';
   }
   list.forEach(({p, i}) => {
     h += '<tr data-purchase-id="' + esc(p.id) + '">'
@@ -2325,7 +2430,7 @@ function goalPurchaseDel(i){
   // с исторической заметкой: удаление истории только удаляет запись.
   state.data.goalPurchases.splice(i, 1);
   refresh();
-  toast('Запись истории удалена');
+  toastUndo('Запись истории удалена');
 }
 
 let goalDeleteIndex = -1;
@@ -2355,9 +2460,8 @@ function goalDeleteChoice(purchased){
   state.settings.goals.splice(i, 1);
   goalDeleteCancel();
   refresh();
-  if (purchased) {
-    toast('Цель перенесена в историю покупок');
-  } else toast('Цель отменена');
+  if (purchased) toastUndo('Цель перенесена в историю покупок');
+  else toastUndo('Цель удалена');
 }
 
 document.addEventListener('click', e => {
@@ -2554,7 +2658,9 @@ function applyTheme(theme){
   const btn = els('themeBtn');
   const label = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
   btn.title = label; btn.setAttribute('aria-label', label); btn.setAttribute('aria-pressed', String(dark));
-  btn.firstElementChild.textContent = dark ? '☀' : '☾';
+  btn.innerHTML = dark ? ICON_SUN : ICON_MOON;
+  // Подложка окна (до отрисовки страницы) идёт за темой приложения.
+  if (window.finApi && typeof window.finApi.setTheme === 'function') window.finApi.setTheme(dark);
   // Убираем оттенки предыдущей темы перед считыванием базовой палитры.
   Object.keys(TINT).forEach(k => document.documentElement.style.removeProperty('--' + k));
   BASE = null;
@@ -2825,7 +2931,7 @@ function piggyBankDelete(k){
   // Остатки не стираются молча: они остаются в сохранённых данных, но
   // категория больше не участвует в расчёте и не предлагается в источниках.
   refresh();
-  toast('Копилка удалена из списка; история покупок сохранена');
+  toastUndo('Копилка удалена из списка; история покупок сохранена');
 }
 function togglePiggyDependency(k, on){
   if (categoryDependencyUnavailable(k)) { renderSettings(); return; }
@@ -3095,16 +3201,28 @@ function restoreHistory(next){
   ['calendarPop','pickPop','tagPop'].forEach(id=>els(id)?.classList.remove('open'));
   calendarState=null;
   goalDeleteIndex=-1;
-  els('paymentReview').close();reviewDeferredUntil=Date.now()+60000;
+  const review=els('paymentReview');
+  if(review&&typeof review.close==='function')review.close();
+  reviewDeferredUntil=Date.now()+60000;
   applyTheme(state.settings.theme);refresh();
   history.current=JSON.stringify(state);historyRestoring=false;updateHistoryButtons();
 }
 function undoAction(){restoreHistory(history.undo());}
 function redoAction(){restoreHistory(history.redo());}
+// Ctrl+N — самое частое действие: новая транзакция.
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+  if (e.code !== 'KeyN') return;
+  e.preventDefault();
+  switchSec('home');
+  const field = els('newEarnName');
+  if (field) { field.focus(); try { field.select(); } catch (err) {} }
+});
 document.addEventListener('keydown',e=>{
   if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
   // Preserve native text-editing history while an editable field has focus.
-  if(e.target.closest('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable="true"]'))return;
+  const target=e.target;
+  if(target&&typeof target.closest==='function'&&target.closest('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable="true"]'))return;
   if(e.code==='KeyZ'){e.preventDefault();e.shiftKey?redoAction():undoAction();}
   else if(e.code==='KeyY'&&!e.shiftKey){e.preventDefault();redoAction();}
 });

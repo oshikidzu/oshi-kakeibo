@@ -64,9 +64,14 @@ const rules = [
     hint: 'отступ карточки — только токенами --pad-card-y / --pad-card-x, см. docs/ui-kit.md, раздел 7'
   },
   {
+    id: 'num-token',
+    re: /\.(kpi-sum|debt-total b|kopilki-total strong)\{[^}]*font-size:(?!var\(--num)/,
+    hint: 'размер акцентного числа — токеном --num-lg / --num-md / --num-sm, см. docs/ui-kit.md, раздел 8'
+  },
+  {
     id: 'glyph-icons',
-    re: /[\u2715\u270E\u2611\u2610]/,
-    hint: 'символьные иконки — используй SVG ICON_PEN / ICON_CLOSE'
+    re: /[\u2715\u270E\u2611\u2610\u21B6\u21B7\u263E\u2600]/,
+    hint: 'символьные иконки — используй SVG (ICON_PEN / ICON_CLOSE / ICON_MOON / ICON_SUN)'
   }
 ];
 
