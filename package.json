@@ -38,13 +38,7 @@
       "package.json",
       "icon.ico",
       "icon-dark.ico",
-      "assets/**/*",
-      "!winCodeSign-patched.7z",
-      "!*.bat",
-      "!test-engine.js",
-      "!README.md",
-      "!СБОРКА*",
-      "!preview.html"
+      "assets/**/*"
     ],
     "win": {
       "icon": "icon.ico",
