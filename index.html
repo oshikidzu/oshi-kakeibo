@@ -108,6 +108,7 @@ main section.sec.active{display:block;animation:fade .18s ease}
 /* Заголовки: блок страницы, подраздел и мелкий подзаголовок.
    Блок — заголовок и описание над карточками. Подраздел — внутри своей карточки. */
 h1,.block-title{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.sec > .block-title:not(:first-child),.sec > .goal-view:not(:first-child){margin-top:34px}
 .sub,.block-sub{color:var(--muted);margin:0 0 20px;font-size:14px;line-height:1.45}
 .subhead{margin:0 0 8px;font-size:14px;font-weight:650;letter-spacing:-.01em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-block);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:18px}
@@ -678,8 +679,6 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       </div>
 
       <div id="blockKopilkiMain" class="kopilki-block" style="display:none">
-        <h2 class="sub-title">Копилки на главной</h2>
-        <p class="sub-note">Только те копилки, которые выбраны в настройках главного экрана.</p>
         <div id="mainKopilki"></div>
       </div>
 
@@ -696,6 +695,9 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       <p class="block-sub">Сколько уже накоплено в каждой категории и сколько осталось до лимита.</p>
 
       <div style="margin-bottom:18px" id="kopilkiGrid"></div>
+
+      <h1 class="block-title">Платежи</h1>
+      <p class="block-sub">Постоянные списания и покупки. Платёж закрывается отметкой «Оплачено», покупка списывает сумму с выбранной копилки и попадает в историю.</p>
 
       <div class="card" id="paymentsCard">
         <h2 class="sub-title">Повторяющиеся платежи</h2>
@@ -774,7 +776,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       <p class="block-sub">Проценты, лимиты и максимумы. Меняешь здесь — всё пересчитывается сразу.</p>
       <div class="settings-stack">
       <div class="card" style="margin-bottom:0">
-        <h2 class="sub-title">Проценты, лимиты и зависимости категорий</h2>
+        <h2 class="sub-title">Проценты, лимиты и зависимость категорий</h2>
         <p class="sub-note">Лимит накопления — «копилка» категории. Максимум за транзакцию — потолок откладывания с одного поступления. Пустое поле = без ограничения.</p>
         <div id="settingsTable"></div>
         <button type="button" class="btn soft" style="margin-top:12px" onclick="piggyBankAdd()">+ Добавить копилку</button>
@@ -815,7 +817,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
           </div>
         </div>
         <div class="card" style="margin-bottom:0">
-          <h2 class="sub-title">Цели — сколько нужно заработать</h2>
+          <h2 class="sub-title">Цели — сколько нужно</h2>
           <p class="sub-note">Как считаются суммы в целях.</p>
           <div class="set-row">
             <label class="switch" style="flex:0 0 38px"><input type="checkbox" id="goalsAuto" onchange="setGoalsAuto(this.checked)"><i></i></label>
@@ -829,7 +831,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       </div>
 
       <div class="card" style="margin-bottom:0">
-        <h2 class="sub-title">Цели — теги и критичность</h2>
+        <h2 class="sub-title">Настройки целей — теги и критичность</h2>
         <p class="sub-note">Отсюда значения попадают в выпадающие списки в целях.</p>
         <div class="grid2">
           <div>
@@ -1627,7 +1629,8 @@ function renderKopilki(targetKeys){
   };
   const html = keys.map(k => card(k, !targetKeys)).join('');
   const container = targetKeys ? els('mainKopilki') : els('kopilkiGrid');
-  container.innerHTML = '<div class="kpi-grid">' + html + '</div>' + kopilkiTotalHtml();
+  // На главной показываем только карточки копилок: без общей суммы и пояснений.
+  container.innerHTML = '<div class="kpi-grid">' + html + '</div>' + (targetKeys ? '' : kopilkiTotalHtml());
 }
 
 function accEdit(k, v){
