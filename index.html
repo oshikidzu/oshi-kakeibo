@@ -647,12 +647,15 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
 .block-title,.block-sub{padding-left:var(--pad-card-x);padding-right:var(--pad-card-x)}
 table th:first-child,table td:first-child{padding-left:0}
 table th:last-child,table td:last-child{padding-right:0}
-#autoTable th:first-child,#autoTable td:first-child,
 .payment-summary th:first-child,.payment-summary td:first-child,
 #settingsTable th:first-child,#settingsTable td:first-child{padding-left:0}
+#autoTable th:first-child,#autoTable td:first-child{padding-left:0}
 #autoTable th:last-child,#autoTable td:last-child,
 .payment-summary th:last-child,.payment-summary td:last-child,
 #settingsTable th:last-child,#settingsTable td:last-child{padding-right:0}
+/* Первый столбец расчёта: поле «своя сумма» стоит по краю карточки, а числа и
+   заголовок — по тексту внутри поля (рамка 1 px + отступ 12 px = 13 px). */
+#autoTable th.transaction-text,#autoTable td.transaction-text{padding-left:13px}
 </style>
 </head>
 <body>
