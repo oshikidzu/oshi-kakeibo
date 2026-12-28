@@ -62,8 +62,8 @@ function loadWindowState() {
     // базовая проверка, чтобы не открыть окно за пределами экрана
     if (st && Number.isFinite(st.width) && Number.isFinite(st.height)) {
       return {
-        width: Math.max(900, Math.round(st.width)),
-        height: Math.max(600, Math.round(st.height)),
+        width: Math.max(600, Math.round(st.width)),
+        height: Math.max(520, Math.round(st.height)),
         x: Number.isFinite(st.x) ? Math.round(st.x) : undefined,
         y: Number.isFinite(st.y) ? Math.round(st.y) : undefined,
         maximized: !!st.maximized
@@ -101,6 +101,14 @@ function systemPrefersDark() {
   } catch (e) { return false; }
 }
 
+// Цвет подложки окна до первой отрисовки: иначе в тёмной теме окно
+// моргает светлым, пока страница не загрузилась.
+const WINDOW_BG = { light: '#f1f4f6', dark: '#151519' };
+function windowBackgroundColor(dark) {
+  const isDark = typeof dark === 'boolean' ? dark : systemPrefersDark();
+  return isDark ? WINDOW_BG.dark : WINDOW_BG.light;
+}
+
 function appIconPath() {
   const dark = path.join(__dirname, 'icon-dark.ico');
   const light = path.join(__dirname, 'icon.ico');
@@ -113,12 +121,12 @@ function createWindow() {
   const opts = {
     width: geo ? geo.width : 1180,
     height: geo ? geo.height : 820,
-    minWidth: 900,
-    minHeight: 600,
+    minWidth: 600,
+    minHeight: 520,
     autoHideMenuBar: true,
-    backgroundColor: '#f1f4f6',
+    backgroundColor: windowBackgroundColor(),
     icon: appIconPath(),
-    title: 'OSHI Kakeibu',
+    title: 'OSHI Kakeibo',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -243,6 +251,11 @@ function initUpdater() {
 }
 
 /* ---------- IPC ---------- */
+// Страница сообщает свою тему (она может отличаться от системной).
+ipcMain.on('fin:theme', (_event, dark) => {
+  if (!win || win.isDestroyed()) return;
+  try { win.setBackgroundColor(windowBackgroundColor(!!dark)); } catch (e) {}
+});
 ipcMain.on('fin:text-history', (event, action) => {
   if (action === 'undo') event.sender.undo();
   else if (action === 'redo') event.sender.redo();
@@ -278,6 +291,7 @@ function watchTheme() {
     nativeTheme.on('updated', () => {
       if (win && !win.isDestroyed()) {
         try { win.setIcon(appIconPath()); } catch (e) {}
+        try { win.setBackgroundColor(windowBackgroundColor()); } catch (e) {}
         // сообщаем странице, чтобы она тоже переключила оформление
         try { win.webContents.send('theme-changed', nativeTheme.shouldUseDarkColors); } catch (e) {}
       }
