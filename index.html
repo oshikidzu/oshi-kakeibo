@@ -717,7 +717,7 @@ table th:last-child,table td:last-child{padding-right:0}
     <!-- ================= КОПИЛКИ · ПЛАТЕЖИ · ЦЕЛИ ================= -->
     <section class="sec" id="sec-money">
       <h1 class="block-title">Копилки</h1>
-      <p class="block-sub">Сколько уже накоплено в каждой категории и сколько осталось до лимита.</p>
+      <p class="block-sub">Сколько уже накоплено в каждой категории и сколько осталось до лимита. После отметки «Разобрано» распределение попадает в копилки.</p>
 
       <div style="margin-bottom:18px" id="kopilkiGrid"></div>
 
@@ -1622,8 +1622,7 @@ function kopilkiTotalHtml(){
   return '<div class="kopilki-total">'
     + '<div><div class="lbl">Общая сумма отложенных финансов</div>'
     + '<p class="caption">Суммы в копилках считаются по проценту, лимиту и максимуму категории. '
-    + 'В общую сумму входят все копилки, кроме налога и долга. '
-    + 'После отметки «Разобрано» распределение попадает в копилки.</p></div>'
+    + 'В общую сумму входят все копилки, кроме налога и долга.</p></div>'
     + '<strong>' + mny(deferredTotalValue()) + '</strong></div>';
 }
 function renderKopilki(targetKeys){
