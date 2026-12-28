@@ -1,14 +1,15 @@
 {
   "name": "oshi-kakeibo",
   "productName": "OSHI Kakeibo",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "OSHI Kakeibo — учёт финансов для самозанятых",
   "author": "OSHIKIDZU",
   "license": "UNLICENSED",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node test-engine.js && node test-calendar.js && node test-payments.js && node test-history.js && node test-multiline.js",
+    "test": "node test-engine.js && node test-calendar.js && node test-payments.js && node test-history.js && node test-multiline.js && npm run test:ui",
+    "test:ui": "node scripts/check-ui-kit.cjs",
     "dist": "electron-builder",
     "dist:win": "electron-builder --win",
     "test:build-deps": "node scripts/check-build-deps.cjs"
