@@ -59,6 +59,11 @@ const rules = [
     hint: 'выравнивание ячейки — классом .c (по центру) или .r (справа), а не инлайн-стилем — см. docs/ui-kit.md, раздел 6'
   },
   {
+    id: 'card-padding-literal',
+    re: /\.card\{[^}]*padding:(?!var\(--pad-card)/,
+    hint: 'отступ карточки — только токенами --pad-card-y / --pad-card-x, см. docs/ui-kit.md, раздел 7'
+  },
+  {
     id: 'glyph-icons',
     re: /[\u2715\u270E\u2611\u2610]/,
     hint: 'символьные иконки — используй SVG ICON_PEN / ICON_CLOSE'

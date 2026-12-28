@@ -43,6 +43,10 @@
   --r-menu:16px;    /* меню, вложенные и компактные блоки */
   --r-row:12px;     /* строки, выделения строк, поля ввода */
   --r-icon:10px;    /* иконочные кнопки и мелкие квадратные элементы */
+
+  /* Внутренний отступ карточки: на него же выравниваются заголовки блоков. */
+  --pad-card-x:24px;
+  --pad-card-y:22px;
 }
 /* Тёмная тема: базовые оттенки по референсу; акцент слегка тонирует интерфейс. */
 html[data-theme="dark"]{
@@ -111,7 +115,7 @@ h1,.block-title{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-
 .sec > .block-title:not(:first-child),.sec > .goal-view:not(:first-child){margin-top:34px}
 .sub,.block-sub{color:var(--muted);margin:0 0 20px;font-size:14px;line-height:1.45}
 .subhead{margin:0 0 8px;font-size:14px;font-weight:650;letter-spacing:-.01em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-block);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-block);box-shadow:var(--shadow);padding:var(--pad-card-y) var(--pad-card-x);margin-bottom:18px}
 .card h2,.sub-title{margin:0 0 4px;font-size:17px;font-weight:650;letter-spacing:-.01em}
 .card .hint,.sub-note{color:var(--muted);font-size:12.5px;margin:6px 0 14px;line-height:1.45}
 @media (max-width:600px){h1,.block-title{font-size:22px;letter-spacing:-.015em}.sub,.block-sub{font-size:13px}}
@@ -120,7 +124,7 @@ h1,.block-title{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-
 .settings-stack .grid2{gap:16px}
 .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
 .kpi-grid .kpi{min-width:0}
-.kopilki-total{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:0;margin:18px 0 0;border:0;background:transparent}
+.kopilki-total{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;max-width:620px;padding:0;margin:18px auto 0;border:0;background:transparent}
 .kopilki-total .lbl{font-weight:650}
 .kopilki-total .caption{margin:5px 0 0;max-width:720px}
 .kopilki-total strong{font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -548,7 +552,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
 #autoTable table{table-layout:auto;width:100%;min-width:max-content}
 #earnTable table{min-width:680px}
 #autoTable th,#autoTable td{padding-left:10px;padding-right:10px;white-space:nowrap}
-#autoTable .transaction-text{white-space:normal;min-width:110px;padding-left:23px}
+#autoTable .transaction-text{white-space:normal;min-width:110px}
 #autoTable .transaction-input{width:120px;max-width:100%;text-align:left}
 /* Таблица расчёта на главной — единственная с числами справа. */
 /* Поле-выбор и дата — по центру подписи, стрелка остаётся у правого края. */
@@ -568,7 +572,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
   .piggy-bank-name-field{grid-column:auto}
 }
 @media (max-width:600px){
-  .card{padding:18px 16px}
+  :root{--pad-card-x:16px;--pad-card-y:18px}
   .piggy-card-head{gap:4px}
   .piggy-value .inp{width:96px}
   .purchase-form-footer .btn{margin-left:0}
@@ -637,6 +641,18 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
   .responsive-table td,.responsive-table td.r{grid-template-columns:minmax(0,1fr)}
   .responsive-table td::before{margin-bottom:2px;overflow-wrap:break-word;word-break:normal}
 }
+/* ---------- Внутренние отступы блоков ----------
+   Содержимое карточки начинается и заканчивается на её внутреннем отступе:
+   заголовок блока, поля, таблица и кнопки стоят на одной вертикали. */
+.block-title,.block-sub{padding-left:var(--pad-card-x);padding-right:var(--pad-card-x)}
+table th:first-child,table td:first-child{padding-left:0}
+table th:last-child,table td:last-child{padding-right:0}
+#autoTable th:first-child,#autoTable td:first-child,
+.payment-summary th:first-child,.payment-summary td:first-child,
+#settingsTable th:first-child,#settingsTable td:first-child{padding-left:0}
+#autoTable th:last-child,#autoTable td:last-child,
+.payment-summary th:last-child,.payment-summary td:last-child,
+#settingsTable th:last-child,#settingsTable td:last-child{padding-right:0}
 </style>
 </head>
 <body>
