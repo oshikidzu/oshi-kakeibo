@@ -39,6 +39,11 @@ const rules = [
     hint: 'колонка называется «Разобрано», без знака вопроса'
   },
   {
+    id: 'radius-literal',
+    re: /border-radius\s*:\s*(?!var\(--r-|0(?:px)?\b|50%|inherit)/,
+    hint: 'закругление только токеном var(--r-pill|--r-block|--r-menu|--r-row|--r-icon), 0 или 50% — см. docs/ui-kit.md'
+  },
+  {
     id: 'glyph-icons',
     re: /[\u2715\u270E\u2611\u2610]/,
     hint: 'символьные иконки — используй SVG ICON_PEN / ICON_CLOSE'
