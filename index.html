@@ -416,6 +416,9 @@ tr.hl:hover td{background:var(--hl)}
 .history-meta .tag{margin-right:0}
 .history-priority{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;white-space:nowrap}
 .empty-state{padding:18px 4px;color:var(--muted);font-size:13px}
+/* Короткая подсветка блока, к которому привели кнопкой из другого раздела. */
+@keyframes flashRing{from{box-shadow:0 0 0 6px var(--accent-soft)}to{box-shadow:0 0 0 14px transparent}}
+.card.flash{border-color:var(--accent-mid,var(--accent));animation:flashRing .9s ease-out 1}
 .debts-footer{margin-top:12px;align-items:flex-end}
 .debt-total{text-align:right;margin-left:auto}
 .debt-total span{display:block;color:var(--muted);font-size:12px}
@@ -771,6 +774,9 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
         <p class="block-sub">Все покупки и расходы по датам. Дату, стоимость и источник можно уточнить прямо в таблице.</p>
         <div class="card">
           <div id="goalHistoryTable"></div>
+          <div class="flex" style="margin-top:12px">
+            <button class="btn soft" onclick="goToPurchaseForm()">+ Добавить покупку</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1689,6 +1695,20 @@ function renderPurchaseForm(){
   pickSync(select);
   const date = els('purchaseDate');
   if (date && !date.value && !purchaseFormCleared) date.value = todayISO();
+}
+/* Из истории покупок — в единственную форму покупки: переключаем вкладку,
+   подводим блок к центру и ставим курсор в «Назначение / заметка». */
+function goToPurchaseForm(){
+  switchSec('money');
+  const card = els('purchaseFormCard'), note = els('purchaseNote');
+  requestAnimationFrame(() => {
+    if (card) {
+      if (typeof card.scrollIntoView === 'function') card.scrollIntoView({block:'center', behavior:'smooth'});
+      card.classList.add('flash');
+      setTimeout(() => card.classList.remove('flash'), 1300);
+    }
+    if (note) note.focus({preventScroll:true});
+  });
 }
 function purchaseSubmit(event){
   if (event) event.preventDefault();
