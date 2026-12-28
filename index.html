@@ -1122,7 +1122,7 @@ async function init(){
   // Налог всегда виден на главной, даже если раньше столбец скрывали.
   state.ui.cols.tax = true;
 
-  els('verLabel').textContent = 'v' + (window.__APP_VERSION__ || '1.1.0');
+  els('verLabel').textContent = 'v' + (window.__APP_VERSION__ || '1.1.1');
 
 if (window.finApi && typeof window.finApi.version === 'function') {
   Promise.resolve()
