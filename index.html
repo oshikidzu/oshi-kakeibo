@@ -144,6 +144,8 @@ h1,.block-title{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-
 .gm-switch{margin-bottom:9px;align-self:flex-start}
 .gm-hint{padding-bottom:10px}
 .tagcell{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+/* Теги и критичность в целях стоят по центру своей колонки. */
+#goalTable .tagcell{justify-content:center}
 .tagcell .tag{margin:0;background:var(--accent-soft);color:var(--accent-ink,var(--accent));font-weight:600}
 .tag-add{width:24px;height:24px;border-radius:var(--r-pill);border:1px dashed var(--dashed-line);background:var(--card);color:var(--muted);font-size:14px;line-height:1;cursor:pointer;padding:0;flex:0 0 24px;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s,border-color .15s}
 .tag-add:hover{border-color:var(--accent-mid,var(--accent));color:var(--accent-ink,var(--accent));background:var(--accent-soft)}
@@ -352,9 +354,8 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .tabs button svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 tr:hover td{background:var(--hover)}
 tr.hl:hover td{background:var(--hl)}
-/* Зависимость — у правого края своей колонки, «В расчёте» — по центру. */
-#settingsTable th.dep,#settingsTable td.dep{text-align:right}
-#settingsTable .piggy-dependency.compact{grid-template-columns:auto minmax(120px,180px);justify-content:end}
+/* Зависимость и «В расчёте» — по центру своей колонки. */
+#settingsTable .piggy-dependency.compact{grid-template-columns:auto minmax(120px,180px);justify-content:center}
 #mainBlocksTable th:last-child,#mainBlocksTable td:last-child{text-align:center}
 #settingsTable .switch,#mainBlocksTable .switch{display:inline-block;vertical-align:middle}
 .set-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:40px}
@@ -415,6 +416,7 @@ tr.hl:hover td{background:var(--hl)}
 .history-meta .tag{margin-right:0}
 .history-priority{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;white-space:nowrap}
 .empty-state{padding:18px 4px;color:var(--muted);font-size:13px}
+.debts-footer{margin-top:12px;align-items:flex-end}
 .debt-total{text-align:right;margin-left:auto}
 .debt-total span{display:block;color:var(--muted);font-size:12px}
 .debt-total b{display:block;font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -428,7 +430,6 @@ tr.hl:hover td{background:var(--hl)}
 @media (max-width:700px){
   .goal-actions{align-items:stretch;flex-direction:column}
   .goal-actions .btn.soft{margin-left:0}
-  .debt-total{text-align:left;margin-left:0}
   .history-source,.debt-repayment-select{min-width:130px;width:100%}
 }
 
@@ -682,10 +683,12 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
         <div id="mainKopilki"></div>
       </div>
 
-      <div class="card" id="blockMonthly">
-        <h2 class="sub-title" id="monthlyTitle">Ежемесячные платежи</h2>
-        <p class="sub-note">Отметь оплаченные платежи текущего месяца: неоплаченное переносится в следующий.</p>
-        <div id="monthlySummary"></div>
+      <div id="monthlyHomeSlot">
+        <div class="card" id="blockMonthly">
+          <h2 class="sub-title" id="monthlyTitle">Ежемесячные платежи</h2>
+          <p class="sub-note">Отметь оплаченные платежи текущего месяца: неоплаченное переносится в следующий.</p>
+          <div id="monthlySummary"></div>
+        </div>
       </div>
     </section>
 
@@ -708,6 +711,8 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
           <button type="button" class="btn soft" id="paymentReviewButton" style="margin-left:auto" onclick="openPaymentReview()">Проверить платежи</button>
         </div>
       </div>
+
+      <div id="monthlyMoneySlot"></div>
 
       <div class="card purchase-form-card" id="purchaseFormCard">
         <h2 class="sub-title">Добавить покупку / расход</h2>
@@ -744,11 +749,11 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       <p class="block-sub">Ручные обязательства и платежи по их погашению. Сумма и остаток пересчитываются после каждого погашения.</p>
 
       <div class="card" id="debtsCard">
-        <div class="flex" style="margin-bottom:14px">
+        <div id="debtTable"></div>
+        <div class="flex debts-footer">
+          <button class="btn soft" onclick="debtAdd()">+ Добавить долг</button>
           <div class="debt-total"><span>Общий долг</span><b id="debtTotal">—</b></div>
         </div>
-        <div id="debtTable"></div>
-        <button class="btn soft" style="margin-top:12px" onclick="debtAdd()">+ Добавить долг</button>
       </div>
 
       <div class="card" id="debtRepaymentsCard">
@@ -803,7 +808,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
         </div>
   <div class="card" style="margin-bottom:0">
           <h2 class="sub-title">Главный экран</h2>
-          <p class="sub-note">Что показывать на главной, кроме авторасчёта и реальных счетов.</p>
+          <p class="sub-note">Что показывать на главной, кроме авторасчёта и реальных счетов. Выключенные «Ежемесячные платежи» переезжают в «Копилки» → «Платежи», под повторяющиеся платежи.</p>
           <div id="mainBlocksTable"></div>
         </div>
       </div>
@@ -1122,6 +1127,11 @@ function renderHome(){
   const mb = R.mainBlocks || {};
   els('blockDebt').style.display = mb.debt === false ? 'none' : '';
   els('blockKopilkiMain').style.display = mb.kopilki ? '' : 'none';
+  // «Ежемесячные платежи» живут на главной, пока включены в настройках главного
+  // экрана; выключенные — переезжают во вкладку «Платежи» под повторяющиеся.
+  const monthlySlot = els(mb.monthly === false ? 'monthlyMoneySlot' : 'monthlyHomeSlot');
+  const monthlyCard = els('blockMonthly');
+  if (monthlyCard && monthlyCard.parentElement !== monthlySlot) monthlySlot.appendChild(monthlyCard);
   if (mb.debt !== false) renderEarnings();
   if (mb.kopilki) {
     const ordered = settingsCategoryKeys(R.orderedCategoryKeys || R.categoryKeys || []);
@@ -1534,7 +1544,7 @@ function renderMonthly(){
   const month=monthLabel(book.month);
   els('monthlyTitle').innerHTML='Ежемесячные платежи <span class="small-note">· '+esc(month)+'</span>';
   let h='<div class="kpi-grid" style="margin-bottom:18px;grid-template-columns:1fr"><div class="kpi '+(done?'frozen':'')+'"><div class="lbl">Осталось оплатить</div><div class="kpi-sum">'+(done?'Всё оплачено':mny(total))+'</div><div class="cap">'+(done?'В этом месяце больше нет платежей к оплате':'Неоплаченные платежи текущего месяца')+'</div></div></div>';
-  h+='<h3 class="subhead">Повторяющиеся платежи</h3>';
+  h+='<h3 class="subhead">Платежи этого месяца</h3>';
   h+=rows.length?'<table class="payment-summary"><colgroup><col style="width:60%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>Платёж</th><th class="c">Сумма</th><th class="c">Статус</th></tr>'+rows.map(p=>'<tr class="'+(p.paid?'payment-paid':'')+'"><td><span class="dot '+(p.paid?'off':'on')+'"></span>'+esc(p.name||'—')+(p.carry?' <span class="small-note">с переносом</span>':'')+'</td><td class="c">'+mny(p.amount)+'</td><td class="c">'+paidSwitch(p)+'</td></tr>').join('')+'</table>':'<p class="small-note">Нет платежей для учёта в этом месяце.</p>';
   els('monthlySummary').innerHTML=h;
   labelResponsiveTables(els('monthlySummary'));
@@ -1950,12 +1960,12 @@ function renderDebtRepayments(){
 function renderGoals(){
   const r = R, gc = r.goalsConfig || {};
   const levels = gc.levels || [];
-  let h = '<table class="goals-table"><colgroup><col style="width:20%"><col style="width:16%"><col style="width:28%"><col style="width:13%"><col style="width:17%"><col style="width:6%"></colgroup><tr><th>Теги</th><th class="c">Критичность</th><th>Что купить</th><th class="c">Стоимость</th><th class="c">Нужно заработать</th><th class="c"></th></tr>';
+  let h = '<table class="goals-table"><colgroup><col style="width:20%"><col style="width:16%"><col style="width:28%"><col style="width:13%"><col style="width:17%"><col style="width:6%"></colgroup><tr><th class="c">Теги</th><th class="c">Критичность</th><th>Что купить</th><th class="c">Стоимость</th><th class="c">Нужно заработать</th><th class="c"></th></tr>';
   r.goals.forEach((g, i) => {
     const lvl = levels.find(l => l.label === g.priority);
     const gt = g.tags || [];
     h += '<tr>'
-      + '<td><div class="tagcell">'
+      + '<td class="c"><div class="tagcell">'
         + gt.map(t => '<span class="tag">' + esc(t) + '</span>').join('')
         + '<button class="tag-add" title="Добавить тег" onclick="tagPick(' + i + ', this)">+</button>'
         + '</div></td>'
@@ -2331,7 +2341,7 @@ function renderSettings(){
   const r = R, s = r.settings;
   const keys = settingsCategoryKeys(r.orderedCategoryKeys || r.categoryKeys || ['tax','pharma','care','debt','unforeseen']);
   let h = '<table class="settings-categories-table"><colgroup><col style="width:25%"><col style="width:10%"><col style="width:14%"><col style="width:14%"><col style="width:25%"><col style="width:12%"></colgroup>'
-    + '<tr><th>Категория</th><th class="c">Процент, %</th><th class="c">Лимит копилки, ₽</th><th class="c">Макс за транзакцию, ₽</th><th class="dep">Зависимость</th><th class="c">В расчёте</th></tr>';
+    + '<tr><th>Категория</th><th class="c">Процент, %</th><th class="c">Лимит копилки, ₽</th><th class="c">Макс за транзакцию, ₽</th><th class="c">Зависимость</th><th class="c">В расчёте</th></tr>';
   keys.forEach(k => {
     const c = s[k] || {pct:0,limit:null,max:null};
     const p = Math.round(c.pct * 1000) / 10;
@@ -2350,7 +2360,7 @@ function renderSettings(){
       + '<td class="c"><input class="inp num sm" aria-label="Процент: ' + esc(name) + '" value="' + p + '" inputmode="decimal" onchange="setCat(\'' + k + '\',\'pct\',this.value)"></td>'
       + (isTax || isUnforeseen ? '<td class="c zero">—</td>' : isDebt ? '<td class="c"><span class="small-note">по остатку долгов</span></td>' : '<td class="c"><input class="inp num sm" aria-label="Лимит: ' + esc(name) + '" value="' + (c.limit == null ? '' : c.limit) + '" placeholder="без лимита" inputmode="decimal" onchange="setCat(\'' + k + '\',\'limit\',this.value)"></td>')
       + (isTax || isUnforeseen ? '<td class="c zero">—</td>' : '<td class="c"><input class="inp num sm" aria-label="Максимум: ' + esc(name) + '" value="' + (c.max == null ? '' : c.max) + '" placeholder="без макс." inputmode="decimal" onchange="setCat(\'' + k + '\',\'max\',this.value)"></td>')
-      + '<td class="dep">' + dependencyControls(k, true, true) + '</td>'
+      + '<td class="c">' + dependencyControls(k, true, true) + '</td>'
       + '<td class="c">' + (isTax ? '<span class="small-note" title="Налог нельзя отключить">Всегда</span>' : '<label class="switch" title="' + (unavailable ? blockedTitle : 'Включать категорию в расчёт') + '"><input type="checkbox" aria-label="В расчёте: ' + esc(name) + '" ' + (isColOn(k) ? 'checked' : '') + (unavailable ? ' disabled' : '') + ' onchange="toggleCat(\'' + k + '\',this.checked)"><i></i></label>')
       + '</td></tr>';
   });
@@ -2647,7 +2657,7 @@ function kopilkiPicker(){
 }
 
 function toggleMainBlock(k, on){
-  if (k !== 'debt' && k !== 'kopilki') return;
+  if (k !== 'debt' && k !== 'kopilki' && k !== 'monthly') return;
   state.settings.mainBlocks = Object.assign({}, state.settings.mainBlocks || {}, { [k]: !!on });
   // пересчёт данных + перерисовка главной, без «пересборки» самих настроек
   R = FinEngine.compute(state.data, state.settings);
@@ -2666,7 +2676,8 @@ function elMainBlocksEditor(){
     (on ? 'checked' : '') + ' onchange="' + handler + '"><i></i></label></td></tr>';
   els('mainBlocksTable').innerHTML = '<table>'
     + switchHtml('mbDebt', mb.debt !== false, "toggleMainBlock('debt',this.checked)", 'Добавить транзакцию')
-    + switchHtml('mbKop', !!mb.kopilki, "toggleMainBlock('kopilki',this.checked)", 'Копилки на главной')
+    + switchHtml('mbKop', !!mb.kopilki, "toggleMainBlock('kopilki',this.checked)", 'Копилки')
+    + switchHtml('mbMonthly', mb.monthly !== false, "toggleMainBlock('monthly',this.checked)", 'Ежемесячные платежи')
     + '</table>'
     + (mb.kopilki ? kopilkiPicker() : '');
 }
