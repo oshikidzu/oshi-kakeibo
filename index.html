@@ -105,11 +105,15 @@ body{margin:0;font-family:"Manrope","Segoe UI",system-ui,-apple-system,sans-seri
 main section.sec{display:none}
 main section.sec.active{display:block;animation:fade .18s ease}
 @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-h1{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-.02em}
-.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+/* Заголовки: блок страницы, подраздел и мелкий подзаголовок.
+   Блок — заголовок и описание над карточками. Подраздел — внутри своей карточки. */
+h1,.block-title{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.sub,.block-sub{color:var(--muted);margin:0 0 20px;font-size:14px;line-height:1.45}
+.subhead{margin:0 0 8px;font-size:14px;font-weight:650;letter-spacing:-.01em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-block);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:18px}
-.card h2{margin:0 0 4px;font-size:17px;font-weight:650;letter-spacing:-.01em}
-.card .hint{color:var(--muted);font-size:12.5px;margin:6px 0 14px}
+.card h2,.sub-title{margin:0 0 4px;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.card .hint,.sub-note{color:var(--muted);font-size:12.5px;margin:6px 0 14px;line-height:1.45}
+@media (max-width:600px){h1,.block-title{font-size:22px;letter-spacing:-.015em}.sub,.block-sub{font-size:13px}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .settings-stack{display:flex;flex-direction:column;gap:16px}
 .settings-stack .grid2{gap:16px}
@@ -120,7 +124,6 @@ h1{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-.02em}
 .kopilki-total .caption{margin:5px 0 0;max-width:720px}
 .kopilki-total strong{font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kopilki-block{margin-bottom:18px}
-.kopilki-block>h2{margin-top:0}
 @media (max-width:760px){.kpi-grid{grid-template-columns:1fr}.kopilki-total{flex-wrap:wrap;gap:8px}}
 .kpi.done{background:var(--ok-bg);border-color:var(--ok-line)}
 .piggy-bank-card.done{background:var(--panel);border-color:var(--off-line)}
@@ -371,6 +374,7 @@ tr.hl:hover td{background:var(--hl)}
 .payment-summary .switch,#payTable .switch{display:inline-block;vertical-align:middle}
 .switch input:focus-visible+i{outline:2px solid var(--accent);outline-offset:4px}
 .payment-review{text-align:center;border:1px solid var(--line);max-height:90vh;overflow:auto;color:var(--ink);background:var(--card);border-radius:var(--r-block);padding:28px;width:560px;box-shadow:var(--shadow-modal)}
+.payment-review h2{margin:0 0 6px;font-size:17px}
 .payment-review::backdrop{background:var(--overlay);backdrop-filter:blur(4px)}
 .review-row{border:1px solid var(--line);border-radius:var(--r-menu);padding:16px;margin:12px 0}
 .review-amount{font-size:21px;font-weight:600;margin:8px 0 14px}
@@ -396,7 +400,6 @@ tr.hl:hover td{background:var(--hl)}
 .top .right .history-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Цели и история покупок остаются доступны в своих разделах. */
-.goals-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .goal-view[hidden]{display:none!important}
 .goal-actions{justify-content:space-between}
 .goal-actions .btn.soft{margin-left:0}
@@ -410,7 +413,6 @@ tr.hl:hover td{background:var(--hl)}
 .debt-paid td{background:var(--ok-bg);color:var(--muted)}
 .debt-paid td:first-child{border-radius:var(--r-row) 0 0 var(--r-row)}.debt-paid td:last-child{border-radius:0 var(--r-row) var(--r-row) 0}
 .debt-paid input.inp{color:var(--muted)}
-.debt-repayments-title{margin:24px 0 4px!important;font-size:15px!important}
 .goal-delete-box{max-width:420px;text-align:center}
 .goal-delete-box h2{margin:0 0 8px}
 .goal-delete-actions{justify-content:center;margin-top:20px}
@@ -520,12 +522,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
 .piggy-bank-name-field{grid-column:1/-1}
 .piggy-bank-dependency-form{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:16px}
 .piggy-bank-dependency-form .switch{align-self:center}
-.goals-heading{margin-top:26px}
-.goals-heading h1{margin-top:0}
 .purchase-history{margin-top:0}
-.purchase-history-title{margin-bottom:14px}
-.history-heading h2{font-size:17px;margin:0 0 6px}
-.history-heading .sub{margin-bottom:16px}
 #settingsTable{overflow-x:auto}
 .settings-categories-table{table-layout:fixed;min-width:1050px}
 .settings-category-cell{display:flex;align-items:center;gap:6px;min-width:0}
@@ -579,9 +576,6 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
 .transaction-form .field.grow{flex:1 1 320px;min-width:0}
 .transaction-form .field:not(.grow){flex:0 1 160px;min-width:120px}
 .transaction-form .btn{flex:0 0 auto}
-.section-heading{margin:0 0 14px}
-.section-heading h2{font-size:17px;margin:0 0 4px}
-.section-heading .hint{margin:0 0 14px}
 .chips-editor,.levels-editor{gap:6px 8px}
 .chip-edit,.lvl-edit{min-height:30px;padding:3px 7px;border-radius:var(--r-pill);background:var(--btn-soft)}
 .chip-edit .inp,.lvl-edit .inp{width:auto;min-width:0;min-height:24px;height:24px;padding:2px 4px;border-radius:var(--r-pill);font-size:12px}
@@ -660,8 +654,10 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
   <main class="main">
     <!-- ================= ГЛАВНАЯ ================= -->
     <section class="sec active" id="sec-home">
+      <h1 class="block-title">Автоматический расчёт</h1>
+      <p class="block-sub">Поступления распределяются между копилками по процентам, лимитам и комиссии. Переключатели над таблицей показывают нужные столбцы и копилки.</p>
+
       <div class="card">
-        <h2>Автоматический расчёт</h2>
         <div class="auto-controls">
           <div class="chips" id="colChips"></div>
           <button class="btn soft" onclick="openSumsModal()" title="Изменить суммы и количество вариантов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>Суммы</button>
@@ -671,7 +667,8 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       </div>
 
       <div class="card" id="blockDebt">
-        <h2>Добавить транзакцию</h2>
+        <h2 class="sub-title">Добавить транзакцию</h2>
+        <p class="sub-note">Новое поступление появляется в таблице ниже. После отметки «Разобрано» распределение уходит в копилки.</p>
         <div class="flex transaction-form" style="margin-bottom:10px">
           <div class="field grow"><textarea class="inp auto-text" rows="1" id="newEarnName" aria-label="Поступление средств" placeholder="Поступление средств" oninput="growTextField(this)" onkeydown="multilineKey(event,this,true)"></textarea></div>
           <div class="field"><input class="inp num md" id="newEarnAmount" placeholder="сумма, ₽" inputmode="decimal" onkeydown="if(event.key==='Enter')earnAdd()"></div>
@@ -681,27 +678,28 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       </div>
 
       <div id="blockKopilkiMain" class="kopilki-block" style="display:none">
-        <h2>Копилки</h2>
+        <h2 class="sub-title">Копилки на главной</h2>
+        <p class="sub-note">Только те копилки, которые выбраны в настройках главного экрана.</p>
         <div id="mainKopilki"></div>
       </div>
 
       <div class="card" id="blockMonthly">
-        <h2>Ежемесячные расходы</h2>
+        <h2 class="sub-title" id="monthlyTitle">Ежемесячные платежи</h2>
+        <p class="sub-note">Отметь оплаченные платежи текущего месяца: неоплаченное переносится в следующий.</p>
         <div id="monthlySummary"></div>
       </div>
     </section>
 
     <!-- ================= КОПИЛКИ · ПЛАТЕЖИ · ЦЕЛИ ================= -->
     <section class="sec" id="sec-money">
-      <h1>Копилки</h1>
-      <p class="sub">Сколько уже накоплено в каждой категории и сколько осталось до лимита.</p>
+      <h1 class="block-title">Копилки</h1>
+      <p class="block-sub">Сколько уже накоплено в каждой категории и сколько осталось до лимита.</p>
+
       <div style="margin-bottom:18px" id="kopilkiGrid"></div>
 
       <div class="card" id="paymentsCard">
-        <div class="history-heading section-heading">
-          <h2>Повторяющиеся платежи</h2>
-          <p class="hint">«Учитывать» включает платёж в план расходов. «Оплачено» закрывает платёж текущего месяца, без повторного списания денег.</p>
-        </div>
+        <h2 class="sub-title">Повторяющиеся платежи</h2>
+        <p class="sub-note">«Учитывать» включает платёж в план расходов. «Оплачено» закрывает платёж текущего месяца, без повторного списания денег.</p>
         <div id="payTable"></div>
         <div class="flex" style="margin-top:12px;align-items:flex-end">
           <button class="btn soft" onclick="payAdd()">+ Добавить платёж</button>
@@ -710,8 +708,8 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       </div>
 
       <div class="card purchase-form-card" id="purchaseFormCard">
-        <h2>Добавить покупку / расход</h2>
-        <p class="hint">Спишите сумму с выбранной копилки и добавьте запись в историю покупок.</p>
+        <h2 class="sub-title">Добавить покупку / расход</h2>
+        <p class="sub-note">Спишите сумму с выбранной копилки и добавьте запись в историю покупок.</p>
         <form id="purchaseForm" class="purchase-form" onsubmit="purchaseSubmit(event)">
           <div class="purchase-form-grid">
             <div class="field"><label for="purchaseDate">Дата</label><input class="inp" type="date" id="purchaseDate" lang="ru"></div>
@@ -726,11 +724,9 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       </div>
 
       <div id="goalsView" class="goal-view">
+        <h1 class="block-title" id="goalsTitle">Цели</h1>
+        <p class="block-sub" id="goalsSubtitle">Покупки и сколько нужно заработать, чтобы после отложений на них хватило.</p>
         <div class="card">
-          <div class="history-heading section-heading">
-            <h2 id="goalsTitle">Цели</h2>
-            <p class="hint" id="goalsSubtitle">Покупки и сколько нужно заработать, чтобы после отложений на них хватило.</p>
-          </div>
           <div id="goalTable"></div>
           <div class="flex goal-actions" style="margin-top:12px">
             <button class="btn soft" onclick="goalAdd()">+ Добавить цель</button>
@@ -742,23 +738,20 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
 
     <!-- ================= ДОЛГИ ================= -->
     <section class="sec" id="sec-debts" aria-label="Долги">
+      <h1 class="block-title">Долги</h1>
+      <p class="block-sub">Ручные обязательства и платежи по их погашению. Сумма и остаток пересчитываются после каждого погашения.</p>
+
       <div class="card" id="debtsCard">
-        <div class="history-heading section-heading">
-          <h2>Долги</h2>
-          <p class="hint">Ручные обязательства и отдельные платежи по их частичному погашению.</p>
-        </div>
-        <div class="flex" style="margin-bottom:12px">
-          <div>
-            <p class="hint" style="margin-bottom:0">Сумма и остаток пересчитываются после каждого погашения.</p>
-          </div>
+        <div class="flex" style="margin-bottom:14px">
           <div class="debt-total"><span>Общий долг</span><b id="debtTotal">—</b></div>
         </div>
         <div id="debtTable"></div>
         <button class="btn soft" style="margin-top:12px" onclick="debtAdd()">+ Добавить долг</button>
       </div>
+
       <div class="card" id="debtRepaymentsCard">
-        <h2 class="debt-repayments-title">Погашения долгов</h2>
-        <p class="hint">Каждая строка — отдельный платёж по выбранному долгу. Погашение уменьшает остаток долга и накопления на его счете в копилке «Долг».</p>
+        <h2 class="sub-title">Погашение долгов</h2>
+        <p class="sub-note">Каждая строка — отдельный платёж по выбранному долгу. Погашение уменьшает остаток долга и накопления на счёте копилки «Долг».</p>
         <div id="debtRepaymentTable"></div>
         <button class="btn soft" style="margin-top:12px" onclick="debtRepaymentAdd()">+ Добавить погашение</button>
       </div>
@@ -767,11 +760,9 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
     <!-- ================= ИСТОРИЯ ================= -->
     <section class="sec" id="sec-history">
       <div id="goalHistoryView" class="goal-view purchase-history">
+        <h1 class="block-title">История покупок</h1>
+        <p class="block-sub">Все покупки и расходы по датам. Дату, стоимость и источник можно уточнить прямо в таблице.</p>
         <div class="card">
-          <div class="history-heading">
-            <h2>История покупок</h2>
-            <p class="hint">Можно уточнить дату и стоимость покупки.</p>
-          </div>
           <div id="goalHistoryTable"></div>
         </div>
       </div>
@@ -779,19 +770,19 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
 
     <!-- ================= НАСТРОЙКИ ================= -->
     <section class="sec" id="sec-settings">
-      <h1>Настройки</h1>
-      <p class="sub">Проценты, лимиты и максимумы. Меняешь здесь — всё пересчитывается сразу.</p>
+      <h1 class="block-title">Настройки</h1>
+      <p class="block-sub">Проценты, лимиты и максимумы. Меняешь здесь — всё пересчитывается сразу.</p>
       <div class="settings-stack">
       <div class="card" style="margin-bottom:0">
-        <h2>Проценты, лимиты и зависимости категорий</h2>
-        <p class="hint">Лимит накопления — «копилка» категории. Максимум за транзакцию — потолок откладывания с одного поступления. Пустое поле = без ограничения.</p>
+        <h2 class="sub-title">Проценты, лимиты и зависимости категорий</h2>
+        <p class="sub-note">Лимит накопления — «копилка» категории. Максимум за транзакцию — потолок откладывания с одного поступления. Пустое поле = без ограничения.</p>
         <div id="settingsTable"></div>
         <button type="button" class="btn soft" style="margin-top:12px" onclick="piggyBankAdd()">+ Добавить копилку</button>
       </div>
       <div class="grid2">
         <div class="card" style="margin-bottom:0">
-          <h2>Комиссия за поступление</h2>
-          <p class="hint">Поступление = сумма − МАКС(минимум; процент от суммы).</p>
+          <h2 class="sub-title">Комиссия за поступление</h2>
+          <p class="sub-note">Поступление = сумма − МАКС(минимум; процент от суммы).</p>
           <div class="flex" style="margin:0 0 10px">
             <label class="switch"><input type="checkbox" id="feeOn" onchange="toggleFee(this.checked)"><i></i></label>
             <span>Показывать столбец «Комиссия»</span>
@@ -809,23 +800,23 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
           <p class="caption">Округление применяется к расчётам и остаётся доступным без комиссии.</p>
         </div>
   <div class="card" style="margin-bottom:0">
-          <h2>Главный экран</h2>
-          <p class="hint">Что показывать на главной, кроме авторасчёта и реальных счетов.</p>
+          <h2 class="sub-title">Главный экран</h2>
+          <p class="sub-note">Что показывать на главной, кроме авторасчёта и реальных счетов.</p>
           <div id="mainBlocksTable"></div>
         </div>
       </div>
       <div class="grid2">
         <div class="card" style="margin-bottom:0">
-          <h2>Акцентный цвет</h2>
-          <p class="hint">Цвет кнопок, вкладок и шкал. Фон и линии слегка тонируются под выбранный цвет. Набор оттенков зависит от темы: светлой или тёмной.</p>
+          <h2 class="sub-title">Акцентный цвет</h2>
+          <p class="sub-note">Цвет кнопок, вкладок и шкал. Фон и линии слегка тонируются под выбранный цвет. Набор оттенков зависит от темы: светлой или тёмной.</p>
           <div class="flex">
             <div class="accent-presets" id="accentPresets"></div>
             <span class="small-note" id="accentHex">—</span>
           </div>
         </div>
         <div class="card" style="margin-bottom:0">
-          <h2>Цели — сколько нужно заработать</h2>
-          <p class="hint">Как считаются суммы в целях.</p>
+          <h2 class="sub-title">Цели — сколько нужно заработать</h2>
+          <p class="sub-note">Как считаются суммы в целях.</p>
           <div class="set-row">
             <label class="switch" style="flex:0 0 38px"><input type="checkbox" id="goalsAuto" onchange="setGoalsAuto(this.checked)"><i></i></label>
             <span id="goalsPctHint">Считать автоматически</span>
@@ -838,16 +829,16 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       </div>
 
       <div class="card" style="margin-bottom:0">
-        <h2>Цели — теги и критичность</h2>
-        <p class="hint">Отсюда значения попадают в выпадающие списки в целях.</p>
+        <h2 class="sub-title">Цели — теги и критичность</h2>
+        <p class="sub-note">Отсюда значения попадают в выпадающие списки в целях.</p>
         <div class="grid2">
           <div>
-            <h2 style="font-size:14px;margin-bottom:8px">Теги</h2>
+            <h3 class="subhead">Теги</h3>
             <div id="tagsEditor"></div>
             <button class="btn soft" style="margin-top:8px" onclick="addTag()">+ Тег</button>
           </div>
           <div>
-            <h2 style="font-size:14px;margin-bottom:8px">Критичность</h2>
+            <h3 class="subhead">Критичность</h3>
             <div id="levelsEditor"></div>
             <button class="btn soft" style="margin-top:8px" onclick="addLevel()">+ Уровень</button>
           </div>
@@ -855,8 +846,8 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       </div>
 
       <div class="card" style="margin-bottom:0">
-        <h2>Данные</h2>
-        <p class="hint">Данные хранятся на этом компьютере. Перед переносом на другой компьютер сделай экспорт.</p>
+        <h2 class="sub-title">Данные</h2>
+        <p class="sub-note">Данные хранятся на этом компьютере. Перед переносом на другой компьютер сделай экспорт.</p>
         <div class="flex">
           <button class="btn soft" onclick="exportJSON()">Экспорт в файл</button>
           <button class="btn soft" onclick="document.getElementById('importFile').click()">Импорт из файла</button>
@@ -866,8 +857,8 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
       </div>
 
       <div class="card" style="margin-bottom:0">
-        <h2>Обновления</h2>
-        <p class="hint">Приложение проверяет обновления само при запуске. Можно проверить вручную.</p>
+        <h2 class="sub-title">Обновления</h2>
+        <p class="sub-note">Приложение проверяет обновления само при запуске. Можно проверить вручную.</p>
         <div class="flex" style="align-items:center;gap:12px">
           <button class="btn" id="updBtn" onclick="manualUpdate()">Проверить обновления</button>
           <span class="small-note" id="updResult"></span>
@@ -1539,9 +1530,9 @@ function renderMonthly(){
   const rows=PaymentLedger.rows(state.settings,state.data), book=state.data.paymentBook;
   const total=rows.filter(p=>!p.paid).reduce((a,p)=>a+p.amount,0), done=rows.length>0&&rows.every(p=>p.paid);
   const month=monthLabel(book.month);
-  els('blockMonthly').querySelector('h2').innerHTML='Ежемесячные расходы <span class="small-note">· '+esc(month)+'</span>';
+  els('monthlyTitle').innerHTML='Ежемесячные платежи <span class="small-note">· '+esc(month)+'</span>';
   let h='<div class="kpi-grid" style="margin-bottom:18px;grid-template-columns:1fr"><div class="kpi '+(done?'frozen':'')+'"><div class="lbl">Осталось оплатить</div><div class="kpi-sum">'+(done?'Всё оплачено':mny(total))+'</div><div class="cap">'+(done?'В этом месяце больше нет платежей к оплате':'Неоплаченные платежи текущего месяца')+'</div></div></div>';
-  h+='<h2>Повторяющиеся платежи</h2>';
+  h+='<h3 class="subhead">Повторяющиеся платежи</h3>';
   h+=rows.length?'<table class="payment-summary"><colgroup><col style="width:60%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>Платёж</th><th class="r">Сумма</th><th class="r">Статус</th></tr>'+rows.map(p=>'<tr class="'+(p.paid?'payment-paid':'')+'"><td><span class="dot '+(p.paid?'off':'on')+'"></span>'+esc(p.name||'—')+(p.carry?' <span class="small-note">с переносом</span>':'')+'</td><td class="r">'+mny(p.amount)+'</td><td class="r">'+paidSwitch(p)+'</td></tr>').join('')+'</table>':'<p class="small-note">Нет платежей для учёта в этом месяце.</p>';
   els('monthlySummary').innerHTML=h;
   labelResponsiveTables(els('monthlySummary'));

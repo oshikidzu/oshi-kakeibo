@@ -44,6 +44,16 @@ const rules = [
     hint: 'закругление только токеном var(--r-pill|--r-block|--r-menu|--r-row|--r-icon), 0 или 50% — см. docs/ui-kit.md'
   },
   {
+    id: 'heading-legacy-class',
+    re: /class="[^"]*\b(section-heading|history-heading|goals-heading|debt-repayments-title|purchase-history-title)\b/,
+    hint: 'свой класс заголовка — блок это .block-title/.block-sub, подраздел .sub-title/.sub-note, мелкий .subhead'
+  },
+  {
+    id: 'heading-inline-size',
+    re: /<h[1-3][^>]*style="[^"]*font-size/,
+    hint: 'размер заголовка задаёт класс, а не инлайновый стиль — см. docs/ui-kit.md, раздел 5'
+  },
+  {
     id: 'glyph-icons',
     re: /[\u2715\u270E\u2611\u2610]/,
     hint: 'символьные иконки — используй SVG ICON_PEN / ICON_CLOSE'
@@ -57,7 +67,24 @@ lines.forEach((line, index) => {
   });
 });
 
+// Структура страницы: у каждого раздела есть имя блока и его описание.
+const source = lines.join('\n');
+const lineOf = index => source.slice(0, index).split('\n').length;
+const sectionRe = /<section class="sec[\s\S]*?<\/section>/g;
+let section;
+while ((section = sectionRe.exec(source))) {
+  const line = lineOf(section.index);
+  const text = (source.slice(section.index).match(/<section[^>]*>/) || ['<section>'])[0];
+  if (!/class="block-title"/.test(section[0])) {
+    problems.push({ line, id: 'block-title', hint: 'у раздела нет имени блока <h1 class="block-title"> — см. docs/ui-kit.md, раздел 5', text });
+  }
+  if (!/class="block-sub"/.test(section[0])) {
+    problems.push({ line, id: 'block-sub', hint: 'у имени блока нет описания <p class="block-sub"> — см. docs/ui-kit.md, раздел 5', text });
+  }
+}
+
 if (problems.length) {
+  problems.sort((a, b) => a.line - b.line);
   problems.forEach(p => console.log('index.html:' + p.line + '  [' + p.id + '] ' + p.hint + '\n    ' + p.text));
   console.log('\nСтандарт интерфейса: docs/ui-kit.md');
   process.exit(1);
