@@ -8,7 +8,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node test-engine.js && node test-calendar.js && node test-payments.js && node test-history.js && node test-multiline.js",
+    "test": "node test-engine.js && node test-calendar.js && node test-payments.js && node test-history.js && node test-multiline.js && npm run test:ui",
+    "test:ui": "node scripts/check-ui-kit.cjs",
     "dist": "electron-builder",
     "dist:win": "electron-builder --win",
     "test:build-deps": "node scripts/check-build-deps.cjs"

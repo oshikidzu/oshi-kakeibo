@@ -138,6 +138,10 @@ h1{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-.02em}
 .tagcell .tag{margin:0;background:var(--accent-soft);color:var(--accent-ink,var(--accent));font-weight:600}
 .tag-add{width:24px;height:24px;border-radius:8px;border:1px dashed var(--dashed-line);background:var(--card);color:var(--muted);font-size:14px;line-height:1;cursor:pointer;padding:0;flex:0 0 24px;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s,border-color .15s}
 .tag-add:hover{border-color:var(--accent-mid,var(--accent));color:var(--accent-ink,var(--accent));background:var(--accent-soft)}
+/* ================= СТАНДАРТ ИНТЕРФЕЙСА =================
+   Меню, переключатели и кнопки собираются только из этих элементов.
+   Новые варианты не добавляем: сначала общий элемент, потом разметка.
+   Правила и примеры — docs/ui-kit.md, проверка — npm run test:ui. */
 /* Одно меню на всё приложение: заголовок, список строк и «Готово». */
 .popover{position:fixed;z-index:70;width:248px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-pop);padding:12px;display:none}
 .popover.open{display:block}
@@ -424,6 +428,7 @@ textarea.inp.auto-text{display:block;box-sizing:border-box;width:100%;min-width:
 #earnTable td:first-child,#earnTable textarea{text-align:left}
 #earnTable .date-button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px;padding-right:8px;height:38px;margin:0 auto;text-align:center}
 #earnTable .iconbtn{margin:0 auto}
+#earnTable .switch{display:inline-block;vertical-align:middle}
 
 /* На отмеченных скриншотах первый столбец остаётся слева, а остальные
    заголовки и поля центрируются. На мобильных карточках действуют
@@ -1253,7 +1258,7 @@ function renderEarnings(){
   const r = R;
   const debtNote = '<p class="caption transaction-debt-note" style="margin:0 0 10px">Общий остаток долгов: <b>' + mny(r.debt.total) + '</b>, на счете долга: ' + mny(r.debt.saved) + '</p>';
   let h = debtNote + '<table class="transaction-table"><tr><th>Транзакция</th><th class="r">Сумма</th><th>Дата поступления</th>'
-    + '<th style="text-align:center">Разобрано?</th>'
+    + '<th style="text-align:center">Разобрано</th>'
     + '<th></th></tr>';
   r.earnings.forEach((e, i) => {
     const isActive = (!e.split && i === r.activeIndex);
@@ -1261,7 +1266,7 @@ function renderEarnings(){
       + '<td><textarea class="inp auto-text" rows="1" aria-label="Описание транзакции" placeholder="Поступление средств" oninput="growTextField(this)" onkeydown="multilineKey(event,this)" onchange="earnEdit(' + i + ',\'payment\',this.value)">' + esc(e.payment) + '</textarea></td>'
       + '<td class="r"><b>' + (e.amount == null || e.amount === '' ? '—' : mny(e.amount)) + '</b></td>'
       + '<td>' + dateButton('earn', i, e.date) + '</td>'
-      + '<td style="text-align:center"><input type="checkbox" aria-label="Разобрано?" ' + (e.split ? 'checked' : '') + ' onchange="earnSplit(' + i + ',this.checked)"></td>'
+      + '<td style="text-align:center">' + onOffSwitch(!!e.split, 'earnSplit(' + i + ',this.checked)', e.split ? 'Разобрано — распределено по копилкам' : 'Отметить как разобрано', 'Разобрано: ' + (e.payment || 'поступление')) + '</td>'
       + '<td style="text-align:center">' + deleteButton('Удалить транзакцию', 'earnDel(' + i + ')') + '</td></tr>';
   });
   h += '</table>';
@@ -1378,7 +1383,9 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e=>{if(e.key==='Escape'){els('calendarPop').classList.remove('open');calendarState=null;}});
 
-/* ================= ЕДИНЫЙ ВЫПАДАЮЩИЙ СПИСОК ================= */
+/* ================= ЕДИНЫЙ ВЫПАДАЮЩИЙ СПИСОК =================
+   Стандарт интерфейса: docs/ui-kit.md. Любое новое меню — через эти функции,
+   переключатели — через onOffSwitch(), кнопки — .btn / .iconbtn. */
 // Все меню приложения строятся одним кодом: кнопка-поле (.pick), под ней
 // спрятанный native select. Значения и onchange-обработчики не меняются,
 // поэтому логика расчётов остаётся прежней.
@@ -1580,7 +1587,7 @@ function kopilkiTotalHtml(){
     + '<div><div class="lbl">Общая сумма отложенных финансов</div>'
     + '<p class="caption">Суммы в копилках считаются по проценту, лимиту и максимуму категории. '
     + 'В общую сумму входят все копилки, кроме налога и долга. '
-    + 'После отметки «Разобрано?» распределение попадает в копилки.</p></div>'
+    + 'После отметки «Разобрано» распределение попадает в копилки.</p></div>'
     + '<strong>' + mny(deferredTotalValue()) + '</strong></div>';
 }
 function renderKopilki(targetKeys){
@@ -2898,7 +2905,7 @@ function exportCSV(){
   lines.push(['Транзакция','Сумма поступления'].concat(categoryKeys.map(k => (r.names && r.names[k]) || catLabel(k)), ['Свободные']).map(q).join(';'));
   r.rows.forEach(row => { if (row) lines.push([row.a, row.b].concat(categoryKeys.map(k => row[k]), [row.free]).map(q).join(';')); });
   lines.push('');
-  const transactionHeader = ['Транзакция','Сумма','Дата поступления','Разобрано?'];
+  const transactionHeader = ['Транзакция','Сумма','Дата поступления','Разобрано'];
   lines.push(transactionHeader.map(q).join(';'));
   r.earnings.forEach(e => {
     const row = [e.payment, e.amount, e.date, e.split ? 'да' : 'нет'];
