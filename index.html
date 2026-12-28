@@ -167,8 +167,8 @@ h1,.block-title{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-
 /* Кнопка-поле выпадающего списка и спрятанный native select под ней. */
 .pick-wrap{display:block;min-width:0}
 .pick-native{display:none!important}
-.pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;text-align:left;cursor:pointer}
-.pick .pick-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;text-align:center;cursor:pointer}
+.pick .pick-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .pick .pick-chev{flex:none;color:var(--muted)}
 .pick[aria-expanded="true"]{border-color:var(--accent-mid,var(--accent));box-shadow:0 0 0 3px var(--accent-soft)}
 .pick:disabled{background:var(--panel);color:var(--zero);border-color:var(--line);cursor:not-allowed}
@@ -180,7 +180,7 @@ h1,.block-title{margin:2px 0 6px;font-size:26px;font-weight:700;letter-spacing:-
 .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .calendar-weekday{font-size:11px;color:var(--muted);padding:6px 0}
 .calendar-day.selected{background:var(--accent-mid,var(--accent));color:var(--on-accent)}
-.date-button{width:160px;text-align:left;cursor:pointer}
+.date-button{width:160px;text-align:center;cursor:pointer}
 .period-pick{width:170px}
 .priority-dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
 .lvlrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -238,6 +238,8 @@ th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);color:v
 td{padding:9px 10px;border-bottom:1px solid var(--row-line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* .c — ячейка по центру: суммы, даты, переключатели, пикеры, удаление. */
+td.c,th.c{text-align:center;font-variant-numeric:tabular-nums}
 tr.hl td{background:var(--hl)}
 tr.hl td:first-child{border-radius:var(--r-row) 0 0 var(--r-row)}
 tr.hl td:last-child{border-radius:0 var(--r-row) var(--r-row) 0}
@@ -246,9 +248,11 @@ tr.hl td:last-child{border-radius:0 var(--r-row) var(--r-row) 0}
 .badge{display:inline-block;font-size:11px;border-radius:var(--r-pill);padding:2px 8px;background:var(--hl);border:1px solid var(--hl-line);color:var(--hl-ink);font-weight:600;margin-left:6px;vertical-align:1px}
 
 /* формы и кнопки */
-.inp, select.inp{width:100%;padding:8px 12px;border:1px solid var(--input-line);border-radius:var(--r-row);font:inherit;font-size:13.5px;background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.inp, select.inp{width:100%;padding:8px 12px;text-align:left;border:1px solid var(--input-line);border-radius:var(--r-row);font:inherit;font-size:13.5px;background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
 .inp:focus{outline:0;border-color:var(--accent-mid,var(--accent));box-shadow:0 0 0 3px var(--accent-soft)}
-.inp.num{text-align:right;font-variant-numeric:tabular-nums}
+.inp.num{text-align:center;font-variant-numeric:tabular-nums}
+/* Даты — это выбор, а не текст: стоят по центру поля. */
+.inp[type="date"]{text-align:center}
 .inp.sm{width:110px}
 .inp.md{width:150px}
 .btn{background:var(--accent-mid,var(--accent));color:var(--on-accent);border:0;border-radius:var(--r-pill);padding:10px 18px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:filter .15s,background .15s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
@@ -348,7 +352,10 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .tabs button svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 tr:hover td{background:var(--hover)}
 tr.hl:hover td{background:var(--hl)}
-#settingsTable td:last-child,#settingsTable th:last-child{text-align:right}
+/* Зависимость — у правого края своей колонки, «В расчёте» — по центру. */
+#settingsTable th.dep,#settingsTable td.dep{text-align:right}
+#settingsTable .piggy-dependency.compact{grid-template-columns:auto minmax(120px,180px);justify-content:end}
+#mainBlocksTable th:last-child,#mainBlocksTable td:last-child{text-align:center}
 #settingsTable .switch,#mainBlocksTable .switch{display:inline-block;vertical-align:middle}
 .set-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:40px}
 .set-row-right{display:flex;align-items:center;gap:10px;margin-left:auto}
@@ -441,27 +448,10 @@ textarea.inp.auto-text{display:block;box-sizing:border-box;width:100%;min-width:
 #earnTable .iconbtn{margin:0 auto}
 #earnTable .switch{display:inline-block;vertical-align:middle}
 
-/* На отмеченных скриншотах первый столбец остаётся слева, а остальные
-   заголовки и поля центрируются. На мобильных карточках действуют
-   отдельные правила ниже, чтобы подписи не теряли читаемость. */
-@media (min-width:901px){
-  #payTable th:first-child,#payTable td:first-child,
-  #goalHistoryTable th:first-child,#goalHistoryTable td:first-child,
-  #debtTable th:first-child,#debtTable td:first-child,
-  #debtRepaymentTable th:first-child,#debtRepaymentTable td:first-child{text-align:left}
-  #payTable td:first-child .inp,#goalHistoryTable td:first-child .inp,
-  #debtTable td:first-child .inp,#debtRepaymentTable td:first-child .inp{text-align:left}
-  #payTable th:not(:first-child),#payTable td:not(:first-child),
-  #goalHistoryTable th:not(:first-child),#goalHistoryTable td:not(:first-child),
-  #debtTable th:not(:first-child),#debtTable td:not(:first-child),
-  #debtRepaymentTable th:not(:first-child),#debtRepaymentTable td:not(:first-child){text-align:center}
-  #payTable td:not(:first-child) .inp,#goalHistoryTable td:not(:first-child) .inp,
-  #debtTable td:not(:first-child) .inp,#debtRepaymentTable td:not(:first-child) .inp{text-align:center}
-  #payTable td:not(:first-child) .period-pick{justify-content:center}
-  .purchase-form-grid .field:first-child,.purchase-form-grid .field:first-child .inp{text-align:left}
-  .purchase-form-grid .field:nth-child(n+2){text-align:center}
-  .purchase-form-grid .field:nth-child(n+2) .inp{text-align:center}
-}
+/* Выравнивание задаётся классом ячейки, а не позицией столбца:
+   текст и описания — слева, суммы/даты/переключатели/пикеры — по центру (.c),
+   числа авторасчёта — справа (.r). Поэтому отдельные правила для широких
+   экранов не нужны: на мобильных карточки-строки подчиняются своим правилам. */
 
 /* Единые поля, подписи таблиц и состояния. */
 th, td{padding-left:12px;padding-right:12px}
@@ -502,6 +492,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
 .piggy-bank-toolbar .small-note{max-width:520px;line-height:1.45}
 .piggy-bank-card{min-width:0;display:flex;flex-direction:column}
 #kopilkiGrid .piggy-bank-card .inp{cursor:text}
+.piggy-bank-card .inp.num,.kpi .piggy-value .inp.num{text-align:right}
 .piggy-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
 .piggy-card-head .lbl{min-width:0;flex:1}
 .piggy-card-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
@@ -554,7 +545,14 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
 #earnTable table{min-width:680px}
 #autoTable th,#autoTable td{padding-left:10px;padding-right:10px;white-space:nowrap}
 #autoTable .transaction-text{white-space:normal;min-width:110px;padding-left:23px}
-#autoTable .transaction-input{width:120px;max-width:100%;text-align:right}
+#autoTable .transaction-input{width:120px;max-width:100%;text-align:left}
+/* Таблица расчёта на главной — единственная с числами справа. */
+/* Поле-выбор и дата — по центру подписи, стрелка остаётся у правого края. */
+.inp.pick,.inp.date-button{text-align:center}
+#autoTable th:first-child,#autoTable td:first-child{text-align:left}
+#autoTable th:not(:first-child),#autoTable td:not(:first-child){text-align:right}
+#autoTable .inp{text-align:right}
+#autoTable td:first-child .inp{text-align:left}
 .payment-summary{table-layout:fixed;width:100%}
 .payment-summary th,.payment-summary td{padding-left:8px;padding-right:8px}
 .payment-summary th:nth-child(1){width:60%}.payment-summary th:nth-child(2){width:20%}.payment-summary th:nth-child(3){width:20%}
@@ -609,7 +607,9 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
   .responsive-table td[colspan]{display:block;grid-column:1/-1}
   .responsive-table td[colspan]::before{display:none}
   .responsive-table td[data-label="Транзакция"],.responsive-table td[data-label="Покупка"],.responsive-table td[data-label="Платёж"],.responsive-table td[data-label="Заметка"],.responsive-table td[data-label="Что купить"],.responsive-table td[data-label="Категория"]{grid-template-columns:minmax(0,1fr)}
-  .responsive-table td.r{text-align:right!important;white-space:normal!important}
+  .responsive-table td.r,.responsive-table td.c{text-align:right!important;white-space:normal!important}
+  .responsive-table td.c::before{text-align:left;white-space:normal}
+  .responsive-table td.c>*{justify-self:end}
   .responsive-table td.r>b,.responsive-table td.r>.inp{white-space:nowrap}
   .responsive-table td.r::before{text-align:left;white-space:normal}
   .responsive-table td.r>*{justify-self:end}
@@ -1258,17 +1258,17 @@ function setCustom(v){
 function renderEarnings(){
   const r = R;
   const debtNote = '<p class="caption transaction-debt-note" style="margin:0 0 10px">Общий остаток долгов: <b>' + mny(r.debt.total) + '</b>, на счете долга: ' + mny(r.debt.saved) + '</p>';
-  let h = debtNote + '<table class="transaction-table"><tr><th>Транзакция</th><th class="r">Сумма</th><th>Дата поступления</th>'
-    + '<th style="text-align:center">Разобрано</th>'
+  let h = debtNote + '<table class="transaction-table"><tr><th>Транзакция</th><th class="c">Сумма</th><th class="c">Дата поступления</th>'
+    + '<th class="c">Разобрано</th>'
     + '<th></th></tr>';
   r.earnings.forEach((e, i) => {
     const isActive = (!e.split && i === r.activeIndex);
     h += '<tr' + (isActive ? ' class="hl"' : '') + '>'
       + '<td><textarea class="inp auto-text" rows="1" aria-label="Описание транзакции" placeholder="Поступление средств" oninput="growTextField(this)" onkeydown="multilineKey(event,this)" onchange="earnEdit(' + i + ',\'payment\',this.value)">' + esc(e.payment) + '</textarea></td>'
-      + '<td class="r"><b>' + (e.amount == null || e.amount === '' ? '—' : mny(e.amount)) + '</b></td>'
-      + '<td>' + dateButton('earn', i, e.date) + '</td>'
-      + '<td style="text-align:center">' + onOffSwitch(!!e.split, 'earnSplit(' + i + ',this.checked)', e.split ? 'Разобрано — распределено по копилкам' : 'Отметить как разобрано', 'Разобрано: ' + (e.payment || 'поступление')) + '</td>'
-      + '<td style="text-align:center">' + deleteButton('Удалить транзакцию', 'earnDel(' + i + ')') + '</td></tr>';
+      + '<td class="c"><b>' + (e.amount == null || e.amount === '' ? '—' : mny(e.amount)) + '</b></td>'
+      + '<td class="c">' + dateButton('earn', i, e.date) + '</td>'
+      + '<td class="c">' + onOffSwitch(!!e.split, 'earnSplit(' + i + ',this.checked)', e.split ? 'Разобрано — распределено по копилкам' : 'Отметить как разобрано', 'Разобрано: ' + (e.payment || 'поступление')) + '</td>'
+      + '<td class="c">' + deleteButton('Удалить транзакцию', 'earnDel(' + i + ')') + '</td></tr>';
   });
   h += '</table>';
   els('earnTable').innerHTML = h;
@@ -1535,7 +1535,7 @@ function renderMonthly(){
   els('monthlyTitle').innerHTML='Ежемесячные платежи <span class="small-note">· '+esc(month)+'</span>';
   let h='<div class="kpi-grid" style="margin-bottom:18px;grid-template-columns:1fr"><div class="kpi '+(done?'frozen':'')+'"><div class="lbl">Осталось оплатить</div><div class="kpi-sum">'+(done?'Всё оплачено':mny(total))+'</div><div class="cap">'+(done?'В этом месяце больше нет платежей к оплате':'Неоплаченные платежи текущего месяца')+'</div></div></div>';
   h+='<h3 class="subhead">Повторяющиеся платежи</h3>';
-  h+=rows.length?'<table class="payment-summary"><colgroup><col style="width:60%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>Платёж</th><th class="r">Сумма</th><th class="r">Статус</th></tr>'+rows.map(p=>'<tr class="'+(p.paid?'payment-paid':'')+'"><td><span class="dot '+(p.paid?'off':'on')+'"></span>'+esc(p.name||'—')+(p.carry?' <span class="small-note">с переносом</span>':'')+'</td><td class="r">'+mny(p.amount)+'</td><td class="r">'+paidSwitch(p)+'</td></tr>').join('')+'</table>':'<p class="small-note">Нет платежей для учёта в этом месяце.</p>';
+  h+=rows.length?'<table class="payment-summary"><colgroup><col style="width:60%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>Платёж</th><th class="c">Сумма</th><th class="c">Статус</th></tr>'+rows.map(p=>'<tr class="'+(p.paid?'payment-paid':'')+'"><td><span class="dot '+(p.paid?'off':'on')+'"></span>'+esc(p.name||'—')+(p.carry?' <span class="small-note">с переносом</span>':'')+'</td><td class="c">'+mny(p.amount)+'</td><td class="c">'+paidSwitch(p)+'</td></tr>').join('')+'</table>':'<p class="small-note">Нет платежей для учёта в этом месяце.</p>';
   els('monthlySummary').innerHTML=h;
   labelResponsiveTables(els('monthlySummary'));
 }
@@ -1767,13 +1767,13 @@ function renderPayments(){
   const rows=PaymentLedger.rows(state.settings,state.data);
   const reviewButton=els('paymentReviewButton');
   if (reviewButton) reviewButton.className='btn'+(rows.some(row=>!row.paid)?'':' soft');
-  let h='<table><colgroup><col class="pay-name"><col class="pay-amount"><col class="pay-period"><col class="pay-include"><col class="pay-delete"></colgroup><tr><th>Платёж</th><th class="r">Сумма</th><th>Период</th><th style="text-align:center">Учитывать?</th><th></th></tr>';
+  let h='<table><colgroup><col class="pay-name"><col class="pay-amount"><col class="pay-period"><col class="pay-include"><col class="pay-delete"></colgroup><tr><th>Платёж</th><th class="c">Сумма</th><th class="c">Период</th><th class="c">Учитывать?</th><th class="c"></th></tr>';
   R.payments.forEach((p,i)=>{
     const row=rows.find(x=>x.id===p.id);
     h+='<tr class="'+(row&&row.paid?'payment-paid':'')+'"><td><input class="inp" value="'+esc(p.name)+'" placeholder="платёж" onchange="payEdit('+i+',\'name\',this.value)"></td>'
-      +'<td class="r"><input class="inp num sm" style="margin-left:auto" value="'+(p.amount==null?'':p.amount)+'" inputmode="decimal" onchange="payEdit('+i+',\'amount\',this.value)"></td>'
-      +'<td>'+periodSelect(i,p.period)+'</td><td style="text-align:center">'+onOffSwitch(!!p.include, 'payEdit('+i+',\'include\',this.checked)', 'Учитывать в этом месяце', 'Учитывать платёж: '+(p.name||'без названия'))+'</td>'
-      +'<td class="r">'+deleteButton('Удалить платёж','payDel('+i+')')+'</td></tr>';
+      +'<td class="c"><input class="inp num sm" value="'+(p.amount==null?'':p.amount)+'" inputmode="decimal" onchange="payEdit('+i+',\'amount\',this.value)"></td>'
+      +'<td class="c">'+periodSelect(i,p.period)+'</td><td class="c">'+onOffSwitch(!!p.include, 'payEdit('+i+',\'include\',this.checked)', 'Учитывать в этом месяце', 'Учитывать платёж: '+(p.name||'без названия'))+'</td>'
+      +'<td class="c">'+deleteButton('Удалить платёж','payDel('+i+')')+'</td></tr>';
   });
   if (!R.payments.length) h += '<tr><td colspan="5"><div class="empty-state">Пока нет повторяющихся платежей.</div></td></tr>';
   els('payTable').innerHTML=h+'</table>';
@@ -1909,15 +1909,15 @@ function renderDebts(){
     els('debtTable').innerHTML = '<div class="empty-state">Пока нет ручных долгов. Добавь строку — она появится здесь и в расчёте долга на главной.</div>';
     return;
   }
-  let h = '<table><colgroup><col style="width:16%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:36%"><col style="width:6%"></colgroup><tr><th>Дата</th><th class="r">Сумма</th><th class="r">Остаток</th><th class="r">Погашено</th><th>Заметка</th><th></th></tr>';
+  let h = '<table><colgroup><col style="width:16%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:36%"><col style="width:6%"></colgroup><tr><th class="c">Дата</th><th class="c">Сумма</th><th class="c">Остаток</th><th class="c">Погашено</th><th>Заметка</th><th class="c"></th></tr>';
   rows.forEach((d, i) => {
     h += '<tr class="' + (d.remaining === 0 && d.amount > 0 ? 'debt-paid' : '') + '">'
-      + '<td>' + dateButton('debt', i, d.date) + '</td>'
-      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + d.amount + '" inputmode="decimal" aria-label="Сумма долга" onchange="debtEdit(' + i + ',\'amount\',this.value)"></td>'
-      + '<td class="r"><b>' + mny(d.remaining) + '</b></td>'
-      + '<td class="r">' + mny(d.paid) + '</td>'
+      + '<td class="c">' + dateButton('debt', i, d.date) + '</td>'
+      + '<td class="c"><input class="inp num sm" value="' + d.amount + '" inputmode="decimal" aria-label="Сумма долга" onchange="debtEdit(' + i + ',\'amount\',this.value)"></td>'
+      + '<td class="c"><b>' + mny(d.remaining) + '</b></td>'
+      + '<td class="c">' + mny(d.paid) + '</td>'
       + '<td><textarea class="inp auto-text" rows="1" aria-label="Заметка к долгу" oninput="growTextField(this)" onchange="debtEdit(' + i + ',\'note\',this.value)">' + esc(d.note) + '</textarea></td>'
-      + '<td style="text-align:center">' + deleteButton('Удалить долг', 'debtDel(' + i + ')') + '</td></tr>';
+      + '<td class="c">' + deleteButton('Удалить долг', 'debtDel(' + i + ')') + '</td></tr>';
   });
   els('debtTable').innerHTML = h + '</table>';
   labelResponsiveTables(els('debtTable'));
@@ -1926,19 +1926,19 @@ function renderDebts(){
 function renderDebtRepayments(){
   const list = (R && R.debtRepayments) || state.data.debtRepayments || [];
   const debts = (R && R.debts) || state.data.debts || [];
-  let h = '<table><colgroup><col style="width:15%"><col style="width:25%"><col style="width:14%"><col style="width:40%"><col style="width:6%"></colgroup><tr><th>Дата</th><th>Долг</th><th class="r">Сумма</th><th>Заметка</th><th></th></tr>';
+  let h = '<table><colgroup><col style="width:15%"><col style="width:25%"><col style="width:14%"><col style="width:40%"><col style="width:6%"></colgroup><tr><th class="c">Дата</th><th class="c">Долг</th><th class="c">Сумма</th><th>Заметка</th><th class="c"></th></tr>';
   if (!list.length) h += '<tr><td colspan="5"><div class="empty-state">Погашений пока нет. Частичный платёж можно добавить кнопкой ниже.</div></td></tr>';
   list.forEach((r, i) => {
     const options = debts.map((d, di) => '<option value="' + esc(d.id) + '"' + (String(r.debtId) === String(d.id) ? ' selected' : '') + '>'
       + esc(d.note || ('Долг ' + (di + 1))) + ' · остаток ' + mny(d.remaining) + '</option>').join('');
     const missing = !debts.some(d => String(d.id) === String(r.debtId));
     h += '<tr>'
-      + '<td>' + dateButton('repayment', i, r.date) + '</td>'
-      + '<td><select class="debt-repayment-select" data-picker data-picker-class="debt-repayment-select" data-pick-title="Какой долг погашаем" aria-label="Долг для погашения" onchange="debtRepaymentEdit(' + i + ',\'debtId\',this.value)">'
+      + '<td class="c">' + dateButton('repayment', i, r.date) + '</td>'
+      + '<td class="c"><select class="debt-repayment-select" data-picker data-picker-class="debt-repayment-select" data-pick-title="Какой долг погашаем" aria-label="Долг для погашения" onchange="debtRepaymentEdit(' + i + ',\'debtId\',this.value)">'
         + (missing ? '<option value="' + esc(r.debtId) + '" selected>Удалённый долг</option>' : '') + options + '</select></td>'
-      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (r.amount == null ? '' : r.amount) + '" inputmode="decimal" aria-label="Сумма погашения" onchange="debtRepaymentEdit(' + i + ',\'amount\',this.value)"></td>'
+      + '<td class="c"><input class="inp num sm" value="' + (r.amount == null ? '' : r.amount) + '" inputmode="decimal" aria-label="Сумма погашения" onchange="debtRepaymentEdit(' + i + ',\'amount\',this.value)"></td>'
       + '<td><textarea class="inp auto-text" rows="1" aria-label="Заметка к погашению" oninput="growTextField(this)" onchange="debtRepaymentEdit(' + i + ',\'note\',this.value)">' + esc(r.note) + '</textarea></td>'
-      + '<td style="text-align:center">' + deleteButton('Удалить погашение', 'debtRepaymentDel(' + i + ')') + '</td></tr>';
+      + '<td class="c">' + deleteButton('Удалить погашение', 'debtRepaymentDel(' + i + ')') + '</td></tr>';
   });
   els('debtRepaymentTable').innerHTML = h + '</table>';
   enhancePickers(els('debtRepaymentTable'));
@@ -1950,7 +1950,7 @@ function renderDebtRepayments(){
 function renderGoals(){
   const r = R, gc = r.goalsConfig || {};
   const levels = gc.levels || [];
-  let h = '<table class="goals-table"><colgroup><col style="width:20%"><col style="width:16%"><col style="width:28%"><col style="width:13%"><col style="width:17%"><col style="width:6%"></colgroup><tr><th>Теги</th><th>Критичность</th><th>Что купить</th><th class="r">Стоимость</th><th class="r">Нужно заработать</th><th></th></tr>';
+  let h = '<table class="goals-table"><colgroup><col style="width:20%"><col style="width:16%"><col style="width:28%"><col style="width:13%"><col style="width:17%"><col style="width:6%"></colgroup><tr><th>Теги</th><th class="c">Критичность</th><th>Что купить</th><th class="c">Стоимость</th><th class="c">Нужно заработать</th><th class="c"></th></tr>';
   r.goals.forEach((g, i) => {
     const lvl = levels.find(l => l.label === g.priority);
     const gt = g.tags || [];
@@ -1959,13 +1959,13 @@ function renderGoals(){
         + gt.map(t => '<span class="tag">' + esc(t) + '</span>').join('')
         + '<button class="tag-add" title="Добавить тег" onclick="tagPick(' + i + ', this)">+</button>'
         + '</div></td>'
-      + '<td><div class="tagcell"><button class="chip priority-pick" type="button" aria-haspopup="true" aria-expanded="false" onclick="priorityPick(' + i + ',this)">'
+      + '<td class="c"><div class="tagcell"><button class="chip priority-pick" type="button" aria-haspopup="true" aria-expanded="false" onclick="priorityPick(' + i + ',this)">'
         + (lvl ? '<span class="priority-dot" style="background:' + esc(lvl.color) + '"></span>' + esc(lvl.label) : 'Выбрать')
         + '</button></div></td>'
       + '<td><input class="inp" value="' + esc(g.title) + '" placeholder="что купить" onchange="goalEdit(' + i + ',\'title\',this.value)"></td>'
-      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (g.cost == null ? '' : g.cost) + '" inputmode="decimal" onchange="goalEdit(' + i + ',\'cost\',this.value)"></td>'
-      + '<td class="r"><b>' + (g.need == null ? '—' : mny(g.need)) + '</b></td>'
-      + '<td style="text-align:right">' + deleteButton('Удалить цель', 'goalDel(' + i + ')') + '</td></tr>';
+      + '<td class="c"><input class="inp num sm" value="' + (g.cost == null ? '' : g.cost) + '" inputmode="decimal" onchange="goalEdit(' + i + ',\'cost\',this.value)"></td>'
+      + '<td class="c"><b>' + (g.need == null ? '—' : mny(g.need)) + '</b></td>'
+      + '<td class="c">' + deleteButton('Удалить цель', 'goalDel(' + i + ')') + '</td></tr>';
   });
   if (!r.goals.length) h += '<tr><td colspan="6"><div class="empty-state">Пока нет целей. Добавь первую покупку.</div></td></tr>';
   h += '</table>';
@@ -2083,17 +2083,17 @@ function historySourceControl(p, index){
 function renderGoalHistory(){
   const list = sortedGoalPurchases();
   let h = '<table><colgroup><col style="width:13%"><col style="width:46%"><col style="width:14%"><col style="width:21%"><col style="width:6%"></colgroup>'
-    + '<tr><th>Дата</th><th>Покупка</th><th class="r">Стоимость</th><th>Источник</th><th></th></tr>';
+    + '<tr><th class="c">Дата</th><th>Покупка</th><th class="c">Стоимость</th><th class="c">Источник</th><th class="c"></th></tr>';
   if (!list.length) {
     h += '<tr><td colspan="5"><div class="empty-state">Здесь появятся покупки из формы и цели, при удалении которых выбрано «Куплено».</div></td></tr>';
   }
   list.forEach(({p, i}) => {
     h += '<tr data-purchase-id="' + esc(p.id) + '">'
-      + '<td>' + dateButton('purchase', i, p.date) + '</td>'
+      + '<td class="c">' + dateButton('purchase', i, p.date) + '</td>'
       + '<td><textarea class="inp auto-text" rows="1" aria-label="Название покупки" oninput="growTextField(this)" onkeydown="multilineKey(event,this)" onchange="goalPurchaseEdit(' + i + ',\'title\',this.value)">' + esc(p.title) + '</textarea></td>'
-      + '<td class="r"><input class="inp num sm" style="margin-left:auto" value="' + (p.cost == null ? '' : Math.abs(p.cost)) + '" inputmode="decimal" aria-label="Фактическая стоимость" onchange="goalPurchaseEdit(' + i + ',\'cost\',this.value)"></td>'
-      + '<td>' + historySourceControl(p, i) + '</td>'
-      + '<td style="text-align:center">' + deleteButton('Удалить запись истории', 'goalPurchaseDel(' + i + ')') + '</td></tr>';
+      + '<td class="c"><input class="inp num sm" value="' + (p.cost == null ? '' : Math.abs(p.cost)) + '" inputmode="decimal" aria-label="Фактическая стоимость" onchange="goalPurchaseEdit(' + i + ',\'cost\',this.value)"></td>'
+      + '<td class="c">' + historySourceControl(p, i) + '</td>'
+      + '<td class="c">' + deleteButton('Удалить запись истории', 'goalPurchaseDel(' + i + ')') + '</td></tr>';
   });
   h += '</table><p class="caption">Новые покупки показаны первыми. Для покупок из целей доступны «Долг» и «Накопления»; их источник нельзя изменить. Старые пометки «Наличные» и «Накоплено» сохраняются как отдельные исторические метки.</p>';
   els('goalHistoryTable').innerHTML = h;
@@ -2331,7 +2331,7 @@ function renderSettings(){
   const r = R, s = r.settings;
   const keys = settingsCategoryKeys(r.orderedCategoryKeys || r.categoryKeys || ['tax','pharma','care','debt','unforeseen']);
   let h = '<table class="settings-categories-table"><colgroup><col style="width:25%"><col style="width:10%"><col style="width:14%"><col style="width:14%"><col style="width:25%"><col style="width:12%"></colgroup>'
-    + '<tr><th>Категория</th><th class="r">Процент, %</th><th class="r">Лимит копилки, ₽</th><th class="r">Макс за транзакцию, ₽</th><th>Зависимость</th><th style="text-align:center">В расчёте</th></tr>';
+    + '<tr><th>Категория</th><th class="c">Процент, %</th><th class="c">Лимит копилки, ₽</th><th class="c">Макс за транзакцию, ₽</th><th class="dep">Зависимость</th><th class="c">В расчёте</th></tr>';
   keys.forEach(k => {
     const c = s[k] || {pct:0,limit:null,max:null};
     const p = Math.round(c.pct * 1000) / 10;
@@ -2347,11 +2347,11 @@ function renderSettings(){
       ? deleteButton('Удалить категорию ' + name, 'piggyBankDelete(\'' + esc(k) + '\')', true) : '';
     h += '<tr data-settings-category="' + esc(k) + '"><td><div class="settings-category-cell"><span class="dot ' + (isColOn(k) ? 'on' : 'off') + '"></span>'
       + categoryNameEditor(k, name, 'settings') + deleteHtml + '</div></td>'
-      + '<td class="r"><input class="inp num sm" aria-label="Процент: ' + esc(name) + '" value="' + p + '" inputmode="decimal" onchange="setCat(\'' + k + '\',\'pct\',this.value)"></td>'
-      + (isTax || isUnforeseen ? '<td class="r zero">—</td>' : isDebt ? '<td class="r"><span class="small-note">по остатку долгов</span></td>' : '<td class="r"><input class="inp num sm" aria-label="Лимит: ' + esc(name) + '" value="' + (c.limit == null ? '' : c.limit) + '" placeholder="без лимита" inputmode="decimal" onchange="setCat(\'' + k + '\',\'limit\',this.value)"></td>')
-      + (isTax || isUnforeseen ? '<td class="r zero">—</td>' : '<td class="r"><input class="inp num sm" aria-label="Максимум: ' + esc(name) + '" value="' + (c.max == null ? '' : c.max) + '" placeholder="без макс." inputmode="decimal" onchange="setCat(\'' + k + '\',\'max\',this.value)"></td>')
-      + '<td>' + dependencyControls(k, true, true) + '</td>'
-      + '<td style="text-align:center">' + (isTax ? '<span class="small-note" title="Налог нельзя отключить">Всегда</span>' : '<label class="switch" title="' + (unavailable ? blockedTitle : 'Включать категорию в расчёт') + '"><input type="checkbox" aria-label="В расчёте: ' + esc(name) + '" ' + (isColOn(k) ? 'checked' : '') + (unavailable ? ' disabled' : '') + ' onchange="toggleCat(\'' + k + '\',this.checked)"><i></i></label>')
+      + '<td class="c"><input class="inp num sm" aria-label="Процент: ' + esc(name) + '" value="' + p + '" inputmode="decimal" onchange="setCat(\'' + k + '\',\'pct\',this.value)"></td>'
+      + (isTax || isUnforeseen ? '<td class="c zero">—</td>' : isDebt ? '<td class="c"><span class="small-note">по остатку долгов</span></td>' : '<td class="c"><input class="inp num sm" aria-label="Лимит: ' + esc(name) + '" value="' + (c.limit == null ? '' : c.limit) + '" placeholder="без лимита" inputmode="decimal" onchange="setCat(\'' + k + '\',\'limit\',this.value)"></td>')
+      + (isTax || isUnforeseen ? '<td class="c zero">—</td>' : '<td class="c"><input class="inp num sm" aria-label="Максимум: ' + esc(name) + '" value="' + (c.max == null ? '' : c.max) + '" placeholder="без макс." inputmode="decimal" onchange="setCat(\'' + k + '\',\'max\',this.value)"></td>')
+      + '<td class="dep">' + dependencyControls(k, true, true) + '</td>'
+      + '<td class="c">' + (isTax ? '<span class="small-note" title="Налог нельзя отключить">Всегда</span>' : '<label class="switch" title="' + (unavailable ? blockedTitle : 'Включать категорию в расчёт') + '"><input type="checkbox" aria-label="В расчёте: ' + esc(name) + '" ' + (isColOn(k) ? 'checked' : '') + (unavailable ? ' disabled' : '') + ' onchange="toggleCat(\'' + k + '\',this.checked)"><i></i></label>')
       + '</td></tr>';
   });
   h += '</table>';
@@ -2662,7 +2662,7 @@ function toggleMainBlock(k, on){
 function elMainBlocksEditor(){
   const mb = R.mainBlocks || {};
   const switchHtml = (id, on, handler, label) =>
-    '<tr><td>' + label + '</td><td style="text-align:right"><label class="switch"><input type="checkbox" id="' + id + '" ' +
+    '<tr><td>' + label + '</td><td class="c"><label class="switch"><input type="checkbox" id="' + id + '" ' +
     (on ? 'checked' : '') + ' onchange="' + handler + '"><i></i></label></td></tr>';
   els('mainBlocksTable').innerHTML = '<table>'
     + switchHtml('mbDebt', mb.debt !== false, "toggleMainBlock('debt',this.checked)", 'Добавить транзакцию')

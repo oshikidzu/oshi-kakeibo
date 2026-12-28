@@ -54,6 +54,11 @@ const rules = [
     hint: 'размер заголовка задаёт класс, а не инлайновый стиль — см. docs/ui-kit.md, раздел 5'
   },
   {
+    id: 'inline-cell-align',
+    re: /<t[dh][^>]*style="[^"]*text-align/,
+    hint: 'выравнивание ячейки — классом .c (по центру) или .r (справа), а не инлайн-стилем — см. docs/ui-kit.md, раздел 6'
+  },
+  {
     id: 'glyph-icons',
     re: /[\u2715\u270E\u2611\u2610]/,
     hint: 'символьные иконки — используй SVG ICON_PEN / ICON_CLOSE'
